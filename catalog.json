@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "formats": [
+    {
+      "id": "north-demo",
+      "revision": 1,
+      "mapping_sha256": "58b94551a00e15aa35cd6f0e8d762fd5267bc14782c0cdb6afe0d33b198f0bb0",
+      "name": "North Demo Bank (CSV)",
+      "name_en": "North Demo Bank (CSV)"
+    },
+    {
+      "id": "south-demo",
+      "revision": 1,
+      "mapping_sha256": "58a349a06902ff15981866a6e0b458260f7c9164cded9f638317b53c7aaff880",
+      "name": "South Demo Bank (CSV)",
+      "name_en": "South Demo Bank (CSV)"
+    }
+  ]
+}
