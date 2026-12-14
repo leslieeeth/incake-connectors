@@ -1,10 +1,10 @@
-## Format and intended behavior · 格式及预期行为
+## Format and intended behavior / 格式及预期行为
 
-Describe the export variant, date and amount conventions, evidence of coverage, and unsupported cases.
+Name the region, institution, product and export variant. Include export steps, date and amount conventions, period evidence and unsupported cases.
 
-简述导出版本、日期和金额规则、账期证据及不支持的情况。
+说明地区、机构、产品、导出步骤及版本、日期和金额规则、账期证据及不支持的情况。
 
-## Verification · 验证
+## Verification / 验证
 
 Describe a success case, a failure case and the expected arithmetic using invented values. Never attach files or paste private output.
 

@@ -7,3 +7,4 @@
 VERSION text eol=lf
 .gitattributes text eol=lf
 LICENSE text eol=lf
+*.html text eol=lf

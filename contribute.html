@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>incake</title>
+<style>
+:root{color-scheme:light dark;--bg:#fafaf7;--ink:#242722;--soft:#62665e;--well:#eeefe9;--accent:#206743;--paper:white;--error:#ad4223}
+@media(prefers-color-scheme:dark){:root{--bg:#191c1b;--ink:#f2f3ee;--soft:#b7beb6;--well:#292e2b;--accent:#a2e4bb;--paper:#16251d;--error:#ffad97}}
+*{box-sizing:border-box;min-width:0}
+body{margin:auto;padding:clamp(1.2rem,5vw,4rem);max-width:72rem;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;gap:.65rem}
+header{justify-content:space-between;margin-bottom:2rem;color:var(--accent)}
+strong{font-size:1.5rem;font-weight:750;letter-spacing:-.06em}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);margin:0;letter-spacing:-.04em}
+h2{font-size:1.1rem;margin:0 0 1rem;font-weight:650}
+form{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem 7%;margin-top:2.2rem}
+section+section{margin-top:2.5rem}
+.pair{display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+label,p,output{display:block;color:var(--soft);font-size:.925rem}
+input,select,button{font:inherit;border:0;border-radius:.65rem;padding:.68rem .75rem;color:var(--ink);background:var(--well)}
+input,select{margin-top:.32rem;width:100%;height:2.85rem}
+button{cursor:pointer;background:none;color:var(--accent);font-weight:600;padding:.7rem 0}
+button:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.row select{width:45%}
+.row input{flex:1}
+.row button{width:2rem;font-size:1.25rem;color:var(--soft)}
+#preview{overflow:auto;background:var(--well);border-radius:.8rem;padding:1rem;max-height:20rem}
+table{border-spacing:0;text-align:left;font-size:.9rem;font-variant-numeric:tabular-nums}
+td,th{white-space:nowrap;padding:.4rem 1.2rem .4rem 0}
+th{font-weight:550;color:var(--soft)}
+[data-amount]{text-align:right}
+aside{align-self:start;position:sticky;top:2rem}
+output{color:var(--error);margin:1rem 0}
+button[type=submit]{padding:.8rem 1.2rem;background:var(--accent);color:var(--paper)}
+code{overflow-wrap:anywhere;user-select:all}
+[hidden]{display:none}
+@media(max-width:48rem){form{display:block}aside{position:static;margin-top:2.5rem}.pair{gap:1rem .55rem}}
+@media(max-width:23rem){.pair{grid-template-columns:1fr}.row{gap:.25rem}input,select{padding-inline:.4rem}#preview{padding:.75rem}td,th{padding-right:.6rem;font-size:.85rem}td:last-child,th:last-child{padding-right:0}}
+</style>
+<header><strong>incake</strong><button id="language" type="button"></button></header>
+<h1 data-en="Create a CSV format" data-zh="制作账单格式"></h1>
+<p data-en="Use public column names only. All transactions below are invented." data-zh="只填公开列名，示例流水由本机生成。"></p>
+<form autocomplete="off">
+<div>
+<section>
+<h2 data-en="Statement" data-zh="账单"></h2>
+<div class="pair">
+<label><span data-en="Format ID" data-zh="格式编号"></span><input id="slug" required maxlength="64" placeholder="maple-deposit" autocapitalize="none" spellcheck="false"></label>
+<label><span data-en="Revision" data-zh="版本"></span><input type="number" id="revision" value="1" min="1" max="2147483647" required></label>
+<label><span data-en="Chinese name" data-zh="中文名称"></span><input id="name" required maxlength="80" placeholder="枫叶银行存款"></label>
+<label><span data-en="English name" data-zh="英文名称"></span><input id="english" required maxlength="80" placeholder="Maple Deposit"></label>
+<label><span data-en="Account" data-zh="账户"></span><select id="product"><option value="deposit" data-en="Deposit" data-zh="存款"></option><option value="credit_card" data-en="Credit card" data-zh="信用卡"></option></select></label>
+<label><span data-en="Date" data-zh="日期"></span><select id="date"></select></label>
+<label><span data-en="Delimiter" data-zh="分隔符"></span><select id="delimiter"><option value="," data-en="Comma" data-zh="逗号"></option><option value=";" data-en="Semicolon" data-zh="分号"></option><option value="tab" data-en="Tab" data-zh="制表符"></option></select></label>
+<label><span data-en="Decimal mark" data-zh="小数点"></span><select id="decimal"><option value=".">12.50</option><option value=",">12,50</option></select></label>
+</div>
+</section>
+<section>
+<h2 data-en="Columns in export order" data-zh="按导出顺序填写列名"></h2>
+<div id="columns"></div>
+<button id="add" type="button" data-en="+ Add column" data-zh="＋ 添加一列"></button>
+</section>
+</div>
+<aside>
+<h2 data-en="Sample statement" data-zh="虚构账单"></h2>
+<div id="preview" tabindex="0"><table></table></div>
+<p id="summary"></p>
+<output role="alert"></output>
+<button type="submit" data-en="Download four files (.zip)" data-zh="下载四个文件 (.zip)"></button>
+<p id="next" hidden><span data-en="Extract into the project and check the example" data-zh="解压到项目目录后验证样例"></span><br><code></code></p>
+</aside>
+</form>
+<script id="generator">
+const dates = {
+  YMD: '2026-01-DD', DMY: 'DD/01/2026', DMY_DOT: 'DD.01.2026',
+  DMY_DASH: 'DD-01-2026', YMD_COMPACT: '202601DD', MDY: '01/DD/2026', YMD_SLASH: '2026/01/DD'
+}
+const examples = {
+  deposit: [['16', 'Paper', '-12.50'], ['18', 'Refund', '5.00']],
+  credit_card: [['16', 'Paper', '-12.50'], ['18', 'Refund', '5.00'], ['20', 'Payment', '7.50']]
+}
+const encode = text => new TextEncoder().encode(text)
+const json = value => JSON.stringify(value, null, 2) + '\n'
+function compose({id, revision, name, name_en, product, delimiter, decimal, date, fields}) {
+  const header = fields.map(([label]) => label)
+  const columns = {}
+  const reverse = fields.some(([,role]) => role === 'reversed')
+  fields.forEach(([,role],index) => {
+    if (!role) return
+    const key = role === 'reversed' ? 'delta' : role
+    if (key in columns) throw Error('duplicate')
+    columns[key] = index
+  })
+  if (!('booking_date' in columns && 'description' in columns)) throw Error('required')
+  if ('delta' in columns ? 'debit' in columns || 'credit' in columns : !('debit' in columns && 'credit' in columns)) throw Error('direction')
+  if (new Set(header).size !== header.length || header.some(h => !h.trim() || /[\p{C}\p{Z}]/u.test(h.replaceAll(' ','')) || /^[=+@-]/.test(h.trimStart()))) throw Error('header')
+  const layout = {header, width: header.length, skip:0, footer:0, reverse}
+  const mapping = {id, revision, product, encoding:'utf-8-sig', delimiter, decimal, date, layout, columns}
+  const transactions = examples[product].map(([day, description, account_delta], index) => ({
+    row:index+2, booking_date:'2026-01-'+day, description, account_delta,
+    native_id:'native_id' in columns ? 'DEMO-'+(index+1) : null
+  }))
+  const expected = {schema_version:'1.0-draft.1', source_ref:'source-1',
+    identity_evidence:'identity' in columns ? 'DEMO-A' : null, currency:'USD',
+    record_count:transactions.length, transactions,
+    coverage:{declared:[], observed:{start:transactions[0].booking_date,end:transactions.at(-1).booking_date}}}
+  const rows = transactions.map(({booking_date, description, account_delta, native_id}) => {
+    const negative = account_delta.startsWith('-')
+    const value = account_delta.replace('.',decimal).replace('-','')
+    const row = {booking_date:dates[date].replace('DD',booking_date.slice(-2)), description, native_id,
+      identity:'DEMO-A', currency:'USD', delta:(negative ? '-' : '')+value,
+      reversed:(negative ? '' : '-')+value, debit:negative ? value : '', credit:negative ? '' : value}
+    return fields.map(([,role]) => row[role] ?? '')
+  })
+  const quote = cell => cell.includes(delimiter) || cell.includes('"') ? '"' + cell.replaceAll('"','""') + '"' : cell
+  const csv = [header,...rows].map(row=>row.map(quote).join(delimiter)).join('\n')+'\n'
+  const files = {'manifest.json':json({name,name_en}), 'mapping.json':json(mapping),
+    'fixtures/sample.csv':csv, 'fixtures/expected.json':json(expected)}
+  if (encode(files['mapping.json']).length > 16384) throw Error('size')
+  return {header,rows,files}
+}
+function crc32(bytes) {
+  let crc = -1
+  for (const byte of bytes) {
+    crc ^= byte
+    for (let i=0;i<8;i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0)
+  }
+  return ~crc >>> 0
+}
+function zip(id,files) {
+  const local = [], central = []
+  let offset = 0
+  const short = n => [n & 255,(n >>> 8) & 255]
+  const long = n => [...short(n),...short(n >>> 16)]
+  for (const [path,text] of Object.entries(files)) {
+    const filename = encode('connectors/'+id+'/'+path)
+    const data = encode(text)
+    const info = [...short(20), ...short(0), ...short(0), ...short(0), ...short(33),
+      ...long(crc32(data)), ...long(data.length), ...long(data.length), ...short(filename.length), ...short(0)]
+    local.push(new Uint8Array([...long(0x04034b50), ...info]), filename, data)
+    central.push(...long(0x02014b50), ...short(20), ...info, ...short(0), ...short(0), ...short(0),
+      ...long(0), ...long(offset), ...filename)
+    offset += 30 + filename.length + data.length
+  }
+  const count = Object.keys(files).length
+  const end = [...long(0x06054b50), ...long(0), ...short(count), ...short(count),
+    ...long(central.length), ...long(offset), ...short(0)]
+  return new Blob([...local, new Uint8Array(central), new Uint8Array(end)], {type:'application/zip'})
+}
+</script>
+<script>
+const byId = id => document.getElementById(id)
+const form = document.querySelector('form')
+const list = byId('columns')
+const error = document.querySelector('output')
+const roles = {
+  booking_date:['Booking date','记账日期'], description:['Description','摘要'], delta:['Expense −','支出为负'],
+  reversed:['Expense +','支出为正'], debit:['Debit','支出列'], credit:['Credit','收入列'],
+  currency:['Currency','币种'], identity:['Own account','本方账号'], native_id:['Reference','流水号'], '':['Ignore','忽略']
+}
+const problems = {
+  duplicate:['Use each field once.','相同用途只选一次。'],
+  required:['Choose a booking date and description.','请选择记账日期和摘要列。'],
+  direction:['Use one signed amount or separate debit and credit columns.','选择一个带符号的金额列，或分别选择支出列和收入列。'],
+  header:['Enter unique, plain column names.','请填写不重复的纯文本列名。'],
+  size:['Shorten column names. The mapping exceeds 16 KiB.','映射超过 16 KiB，请缩短列名。'],
+  slug:['Use a lowercase ID starting with a letter, with digits and hyphens allowed.','编号以小写字母开头，可以包含数字和连字符。'],
+  name:['Enter both names in plain text.','请用纯文本填写中英文名称。']
+}
+let zh = navigator.language.startsWith('zh')
+const tr = (en,cn) => zh ? cn : en
+for (const [id,pattern] of Object.entries(dates)) byId('date').add(new Option(pattern.replace('DD','16'),id))
+function add(label, role) {
+  const row = document.createElement('div')
+  row.className = 'row'
+  const input = document.createElement('input')
+  input.value = label
+  input.maxLength = 256
+  input.required = true
+  const select = document.createElement('select')
+  for (const key of Object.keys(roles)) select.add(new Option('',key))
+  select.value = role
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.textContent = '×'
+  button.onclick = () => {
+    const next = row.nextElementSibling?.firstElementChild ?? byId('add')
+    row.remove()
+    refresh()
+    next.focus()
+  }
+  row.append(input,select,button)
+  list.append(row)
+  return input
+}
+function refresh() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  byId('language').textContent = tr('中文','English')
+  document.querySelectorAll('[data-en]').forEach(el => el.textContent = tr(el.dataset.en,el.dataset.zh))
+  document.title = document.querySelector('h1').textContent+' — incake'
+  Array.from(list.children).forEach((row,i) => {
+    const [input,select,button] = row.children
+    const col = tr('Column '+(i+1),'第 '+(i+1)+' 列')
+    input.setAttribute('aria-label',col)
+    input.placeholder = col
+    select.setAttribute('aria-label',col+tr(' role','用途'))
+    button.setAttribute('aria-label',tr('Remove ','删除')+col)
+    for (const opt of select.options) opt.textContent = tr(...roles[opt.value])
+  })
+  byId('add').disabled = list.children.length >= 256
+  preview()
+}
+function values() {
+  const value = id => byId(id).value.trim()
+  return {id:value('slug'), revision:byId('revision').valueAsNumber, name:value('name'), name_en:value('english'),
+    product:value('product'), date:value('date'), delimiter:value('delimiter') === 'tab' ? '\t' : value('delimiter'),
+    decimal:value('decimal'), fields:Array.from(list.children,row=>[row.children[0].value,row.children[1].value])}
+}
+function preview() {
+  const table = document.querySelector('table')
+  const summary = byId('summary')
+  byId('next').hidden = true
+  error.textContent = ''
+  table.replaceChildren()
+  summary.textContent = ''
+  const data = values()
+  try {
+    const result = compose(data)
+    for (const cells of [result.header,...result.rows]) {
+      const row = table.insertRow()
+      for (const [index,text] of cells.entries()) {
+        const cell = document.createElement(cells === result.header ? 'th' : 'td')
+        if (['delta','debit','credit','reversed'].includes(data.fields[index][1])) cell.dataset.amount = ''
+        cell.textContent = text
+        row.append(cell)
+      }
+    }
+    summary.textContent = data.product === 'deposit' ? tr('Net change  −7.50 USD','净变动  −7.50 USD') : tr('After payment  0.00 USD','还款后净变动  0.00 USD')
+    return result
+  } catch (err) {
+    error.textContent = tr(...problems[err.message])
+  }
+}
+form.onsubmit = event => {
+  event.preventDefault()
+  const result = preview()
+  if (!result) return
+  const {id,name,name_en} = values()
+  if (!/^[a-z][a-z0-9-]{0,63}$/.test(id) || /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9]|local)$/.test(id)) {
+    error.textContent = tr(...problems.slug)
+    byId('slug').focus()
+    return
+  }
+  if ([name,name_en].some(v=>!v || /[\p{C}\p{Z}]/u.test(v.replaceAll(' ','')))) {
+    error.textContent = tr(...problems.name)
+    return
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(zip(id,result.files))
+  link.download = id+'.zip'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  document.querySelector('code').textContent = 'python3 -ISB check.py check connectors/'+id
+  byId('next').hidden = false
+}
+byId('language').onclick = () => { zh = !zh; refresh() }
+byId('add').onclick = () => { const input = add('',''); refresh(); input.focus() }
+form.oninput = preview
+add('Date','booking_date')
+add('Description','description')
+add('Amount','delta')
+refresh()
+</script>
+</html>

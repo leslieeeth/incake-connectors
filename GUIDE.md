@@ -2,7 +2,7 @@
 
 Use a disposable copy of the complete folder containing `check.py`. Steps 1–3 work offline without the app. The fictional Harbor example below is a tutorial only.
 
-先把`check.py` 所在的整个目录复制到临时位置。第 1–3 步可独立离线验证。下文的 Harbor 仅作教学示例，不在现有两个格式中。
+先把`check.py` 所在的整个目录复制到临时位置。第 1–3 步可独立离线验证。下文的 Harbor 仅作教学示例，与内置 Harbor 样本分开。
 
 ## 1. Create four files · 创建四个文件
 
@@ -81,15 +81,41 @@ Expect `records=3`, `periods=1`, `transactions=2` in the JSON summaries. In the 
 | Field · 字段 | Rule · 规则 |
 |---|---|
 | `id`, `revision` | Match the directory name. Start with a lowercase ASCII letter, then use lowercase letters, digits or hyphens, up to 64 characters. Avoid Windows device names. 编号与文件夹同名，避开系统保留名。版本从 1 起，最大 2147483647。 |
-| `encoding`, `delimiter`, `decimal`, `date` | `utf-8`, `utf-8-sig` or `cp1252`. Comma, semicolon or tab (`\t`). Decimal point or comma. 日期支持 `YMD`（2026-01-31）和 `DMY`（31/01/2026）。 |
-| `columns` | Map every heading exactly once, in any order. 列名须精确匹配，不得重复或忽略。每笔需有币种、记账日期、摘要列和金额。 |
-| `identity`, `currency` | Repeat the same full identifier and three uppercase currency letters on each row. The CLI can parse without an identity column, but app enrollment requires it. 主程序要求每行都有同一个完整标识和币种。没有标识列时，独立工具无法证明账户归属。 |
+| `encoding`, `delimiter`, `decimal`, `date` | `utf-8`, `utf-8-sig` or `cp1252`. Comma, semicolon or tab (`\t`). Decimal point or comma. Dates / 日期见下方。 |
+| `columns` | Use exact names, or zero-based positions with `layout`. 名称模式逐列匹配，位置模式按完整列序读取。 |
+| `identity`, `currency` | Mapped columns must be present and consistent on every row. 缺币种列时用 `--currency` 指定结算币种。缺账号列时证据为空。已映射的列不能留空。 |
 | `delta` or `debit` + `credit` | Use a signed change or two unsigned columns with exactly one filled per transaction. 金额正增负减，正数不写加号。收支分列时只填一列。无千位分隔符，最多 24 位整数和 12 位小数。 |
 | `native_id`, `description` | Literal source fields. No automatic deduplication. 原流水号可缺失，摘要按原意保留。同号或同额不代表同一笔。 |
 | `start`, `end`, `opening`, `closing` | Inclusive dates come in pairs on a separate period row. Balances are optional. 账期行不填交易字段。区间不可重叠，有声明时流水须位于区间内。相邻期间有对应余额时必须衔接。 |
-| `row`, `record_count` | Count logical records. A quoted multiline value remains one record. 表头算第 1 行，记录总数不含表头。空白行、坏行、账户或币种混用导致整份拒绝。 |
+| `row`, `record_count` | Count logical records. A quoted multiline value remains one record. 从文件首条逻辑记录开始编号，首条为 1。记录总数仅统计数据行。空白行、坏行、账户或币种混用导致整份拒绝。 |
 
-Limits · 上限：CSV 4 MiB、50,000 条记录、512 段期间，映射文件 16 KiB，清单 2 KiB。The app also rejects amounts beyond its 28-digit precision. 主程序还会核对账本精度上限。
+Limits · 上限为 CSV 4 MiB、50,000 条记录、512 段期间，映射文件 16 KiB，清单 2 KiB。The app also rejects amounts beyond its 28-digit precision. 主程序还会核对账本精度上限。
+
+<a id="convert"></a>
+
+### Convert an existing configuration · 转换已有配置
+
+Use a local Firefly III v3 JSON or a bank2ynab configuration. Choose the product yourself. For a file with column headings, pass the exact headings, in order, as a JSON array in a local file. For a headerless export, omit the header option. The following commands assume you have the named files and an empty working directory called `draft`.
+
+选择本机的配置及账户类型。若导出有表头，将全部列名按原顺序写成 JSON 数组存到本地文件。无表头则省略该参数。先准备空目录 `draft`。下面两种方式任选一种，输出到新文件。
+
+~~~sh
+python3 -ISB convert.py --source firefly --config local.json --format-id my-bank --product deposit --header-file headings.json --output draft/mapping.json
+python3 -ISB convert.py --source bank2ynab --config bank2ynab.conf --section "SG HSBC Savings Account" --format-id my-bank --product deposit --output draft/mapping.json
+~~~
+
+~~~sh
+python3 -ISB check.py preview draft --file statement.csv --currency SGD
+~~~
+
+Choose the actual settlement currency. Preview returns counts and a mapping digest. Use `--show-facts` with invented examples to inspect values. Keep statements and local configurations outside your contribution.
+
+请把 SGD 换成实际结算币种。预览只显示计数和映射摘要。用虚构数据加 `--show-facts` 核对具体数值。分享格式时只提交自编示例和通用映射。
+
+- `product` is `deposit` or `credit_card`. Select it explicitly when building a draft. 在映射中明确选定存款或信用卡。消费为负，退款和还款为正。
+- `layout` fixes the column count, exact header or null, leading and trailing rows, and sign reversal for a single amount. 位置模式从 0 起计列号。先跳过声明的说明行，再核对表头。无表头时，请特别核对列序和收支方向。
+- For two identifiers, `--identity-index` selects the verified account column. The second identifier must also stay consistent. 有两个本方标识时核对主列，另一列也必须一致。只有确认币种名称列实际存放三位大写代码时才使用 `--currency-name-is-code`。
+- Supported date patterns are `YMD` (2026-01-31), `DMY` (31/01/2026), `DMY_DOT` (31.01.2026), `DMY_DASH` (31-01-2026), `YMD_COMPACT` (20260131), `MDY` (01/31/2026) and `YMD_SLASH` (2026/01/31). Firefly’s booking date takes precedence over its transaction date. 双日期只映射一个记账日。选定列缺失就报错，不逐行切换。
 
 ## 3. Review the catalog · 审阅目录
 
@@ -113,9 +139,61 @@ Use a synthetic ledger in a build that includes the format. To try the existing 
 
 在含该格式的构建中使用合成账本。现有 South 样本可直接选择 EUR、2026 年 1 月、标识 `DEMO-S`，用来检查缺口提示。
 
-1. **Link an account.** Open Accounts, expand an active manual bank account with one currency, and select **Link statement source**. Choose the format, first statement month and exact identifier. One account can have one source. Use a different identifier for each account of the same format.
-   **关联账户。** 在「账户」展开已有的在用单币种手工银行账户，点「关联账单来源」。选择对应格式、首期月份，填写 CSV 中的完整账户标识。一个账户只能关联一个来源，同格式的不同账户需有不同标识。
-2. **Preview.** Choose **Upload the first statement**, select that account's monthly CSV and check the account, currency, period, gaps, count and balances. Cancel to leave the original unchanged. Confirm to save it. If the file or binding changed, preview again.
-   **预览。** 点「上传首期账单」，在对应账户选择当月 CSV，核对账户、币种、账期、缺口、笔数和余额。取消会保留原状，确认上传或确认替换后才保存。原件或绑定变化时重新预览。
-3. **Process and review.** Select the source, process it and check the resulting transactions and balances. Uploading alone does not post entries. Observed dates or gaps leave full-month coverage unverified. A valid partial file may be saved, but cannot prove a complete wallet funding history. A zero-activity period needs an explicit declaration.
-   **识别与核对。** 点「选择识别」和「开始识别」，核对流水及结余。上传不会直接记账。只有交易日期或声明期间有缺口时，整月覆盖仍未核实。合法的部分账单可以保存，但不能作为钱包资金来源齐全的证据。零流水期间必须明确声明。
+1. Choose the matching format, account and settlement currency. For a file with an account column, match the complete identifier. When there is no account column, confirm the destination for this file.
+2. Compare the preview with the original. Check signs, dates, totals and any gaps. Confirm to save. A change to the file or selection requires a new preview.
+3. Review the resulting transactions before posting. Transaction dates alone do not establish full coverage of a month.
+
+1. 选择格式、目标账户和结算币种。原件有账号时核对完整标识，没有账号时逐份确认目标账户。
+2. 对照原件检查收支方向、日期、合计及缺口，确认后保存。更换文件或选择后要重新预览。
+3. 记账前核对提取的流水。只有交易日期时，无法确认整月账单齐全。
+
+<a id="manual"></a>
+
+## Manual entries · 手记模板
+
+Choose one account and one currency. Save a UTF-8 CSV with either of these headers. Dates use YYYY-MM-DD. Purchases and withdrawals are negative. Deposits, card refunds and repayments received are positive.
+
+一张表只记一个账户的一种币种。按下面任一种表头填写并保存为 UTF-8 CSV。消费和扣款填负数，到账、信用卡退款和收到还款填正数。
+
+~~~csv
+日期,摘要,金额
+2026-04-05,午餐,-20.00
+2026-04-05,午餐,-20.00
+~~~
+
+~~~csv
+Date,Description,Amount
+2026-04-05,"Lunch, city centre",-20.00
+2026-04-06,Refund,5.00
+~~~
+
+From the unpacked connector directory, run this Python example with a fictional file named `entries.csv`. The currency and product come from the caller. Choose `deposit` or `credit_card`.
+
+在解压后的工具目录用虚构的 `entries.csv` 试读。调用方提供币种和产品，存款用 `deposit`，信用卡用 `credit_card`。
+
+~~~python
+from pathlib import Path
+from manual_csv import parse, template
+
+empty_table = template("en")  # "zh" for Chinese
+facts = parse(Path("entries.csv").read_bytes(), currency="USD", product="credit_card")
+print(facts["record_count"])
+~~~
+
+Include a nonempty description and a nonzero amount with a decimal point if needed. Use at most 15 whole digits and 8 decimal places. A logical row starts at 1 for the header. Quoted commas and line breaks stay in the description. Invalid input raises `Invalid` with a fixed `code` and optional `row`.
+
+摘要不能为空。金额使用十进制数，最多 15 位整数、8 位小数。不加千位分隔符或币种符号。表头计为第 1 行，带引号的换行仍属同一条记录。空表或零金额不能代替无交易确认。
+
+Rows stay in source order, including identical movements and dates outside the selected month. The host handles account selection, month checks, posting and corrections. Manual entries provide no bank identifier, statement period or balance evidence.
+
+同日同额的记录逐行保留。解析器返回全部日期，主程序负责检查月份、账户、入账和更正。手记不会创建银行关联，也不声明账单覆盖期或余额。
+
+## Institution directory · 机构目录
+
+`institutions.available(region=None, product=None)` lists reviewed exports. Use the two-letter region code and the product to narrow the list. `examples()` is for development. One institution can offer several products and export versions.
+
+`available()` 仅返回可供新用户采用的已审核格式。可以按地区和产品筛选。开发样例由 `examples()` 单独提供。一个机构可以有多种产品和导出方式。
+
+For a new selection, `lookup(format_id, revision=..., mapping_sha256=...)` returns the exact mapping bytes. Historical replay uses `read_pinned(raw, format_id=..., revision=..., mapping_sha256=..., product=...)` with the original receipt. A missing or broken format raises `Unavailable`. Other valid formats remain available.
+
+新选择用 `lookup` 核对版本和摘要。回看历史时，主程序把当时保存的映射和回执交给 `read_pinned`，不从当前目录猜测旧版本。无法读取的格式暂停新采用，其他有效格式继续使用。

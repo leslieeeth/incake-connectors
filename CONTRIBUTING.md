@@ -1,65 +1,40 @@
-# Contributing a format · 贡献格式
+# Contribute a format / 贡献账单格式
 
-Start with the [four-file example](GUIDE.md). The app is optional. Use a trusted copy of these tools in a separate working directory.
+Open **[contribute.html](contribute.html)** from an extracted copy. The form supports one UTF-8 header, single-account deposits or credit cards, one currency, and one transaction per row. For other layouts, start with the [four-file guide](GUIDE.md).
 
-从[四个文件的示例](GUIDE.md)开始。只需可信的本地工具副本，开发格式时不用安装主程序。
+在解压后的目录中打开 **[contribute.html](contribute.html)**。表单支持单行表头、UTF-8、单账户、单币种、每行一笔交易的存款或信用卡文件。其他格式可参考[四个文件的教程](GUIDE.md)。
 
-## Prepare · 准备
+## Check the direction / 核对方向
 
-1. Identify the export version, headings, encoding, dates and sign convention locally. Build a **new** CSV from scratch using invented identifiers, merchants, dates, references and balances. Never edit a real export into a fixture.
+A purchase of 12.50 and a refund of 5.00 give −7.50. The card example adds a payment of 7.50 to bring the change to zero. If the export shows purchases as positive, choose **Expense +**. For separate columns, use **Debit** and **Credit**. Select **Own account** only for the holder’s identifier. Keep the currency column if one exists.
 
-   在本地确认导出版本、列名、编码、日期和金额方向。重新编写一份虚构 CSV，账户标识、商户、日期、流水号和余额均须自编。不要把真实导出文件改成测试样本。
+消费 12.50，退款 5.00，合计净变动 −7.50。信用卡示例另有一笔还款 7.50，净变动归零。原表消费列为正数时选「支出为正」。收支分列时分别选「支出列」和「收入列」。只有持有人本人的账号列才选「本方账号」。存在币种列时请明确选出。
 
-2. Propose one directory with `manifest.json`, `mapping.json`, `fixtures/sample.csv` and `fixtures/expected.json`. The manifest contains only `name` and `name_en`, each 1–80 printable characters. Use ordinary files, no scripts, external links, bank artwork or source credentials.
+## Check the four files / 核对四个文件
 
-   每个格式提交一个目录，仅放以上四个普通文件。清单只含 `name` 和 `name_en`，每项 1–80 个可打印字符。不得附脚本、外链、银行图形或凭据。
+Extract the ZIP into a separate working copy. Review the changes as plain text. Keep only these files under one `connectors/<format-id>/` directory.
 
-3. Derive the expected result by hand. Include checks for both directions, equal-looking payments and available period evidence. Try one invalid input separately. Provide a short description of the variant, how you verified it, limitations, provenance and permission to share the proposed files. Format changes must be reviewable independently of reader code.
+把 ZIP 解压到单独的工作副本中。用纯文本逐项检查，提案只涉及一个 `connectors/<格式编号>/` 目录下的四个文件。
 
-   手算预期结果，检查收支方向、同额不同笔和可用账期证据。另试一次错误输入。随提案说明格式差异、验证方法、局限、文件来源和可共享依据。解析程序与格式定义分开审查。
+| File | Review |
+|---|---|
+| `manifest.json` | Public names in Chinese and English / 公开的中英文名称 |
+| `mapping.json` | Column order, date and amount conventions / 列序、日期、金额规则 |
+| `fixtures/sample.csv` | Invented rows and DEMO- identifiers / 自编交易和 DEMO- 开头的标识 |
+| `fixtures/expected.json` | Independently checked amounts and dates / 独立核对的金额和日期 |
 
-## Review · 审查
+Replace `maple-deposit` with the chosen ID. Run with Python 3.12+. The preview command below uses the fictional sample. For a private local check, point it to your own file outside the project and choose the account currency. Keep private files and results off GitHub.
 
-- Run `python3 -ISB check.py check connectors/harbor-demo` with your directory name, then `python3 -ISB verify.py`. Review the data and the [privacy checklist](SECURITY.md) before sharing. A passing check only verifies the examples supplied.
-
-  用实际目录名运行上面的命令。分享前逐项核查样本和[隐私清单](SECURITY.md)。校验通过仅说明所给样本符合预期。
-
-- Keep the ID stable for a compatible correction. Increase `revision` for any mapping change. Give incompatible exports distinct IDs if both must remain readable. Preserve prior definitions for comparison and rollback.
-
-  兼容修订保持编号不变，映射修改须递增版本。需要并存的不兼容格式分别编号。保留旧定义以便对照和回退。
-
-- Maintainers run `python3 -ISB build_catalog.py` in a clean review copy. It rebuilds `catalog.json` from every format directory, so include only intended definitions. Compare the generated diff and the exact mapping SHA-256 with the reviewed input. Do not edit the digest by hand.
-
-  维护者在干净副本中运行目录生成命令。程序会扫描每个格式目录，只放拟收录的定义。核对生成差异和映射原始字节的 SHA-256，不要手工填写摘要。
-
-- Before bundling, verify account conflicts, incomplete coverage, re-upload, version changes and separation between synthetic ledgers. Record approval against the exact revision and digest. A generated catalog alone grants no approval. Use a pull request for a reviewed synthetic format.
-
-  纳入主程序前，用合成账本验证错户、缺证、重传、版本变化及跨账本隔离。按具体版本与摘要记录审核结论。生成目录不等于获准发布。合成样本及格式自查后可提交拉取请求。
-
-## Data-only review · 只验证格式数据
-
-Use an invented account token such as DEMO-H. Use the DEMO- prefix followed by 1–32 uppercase ASCII letters, digits or hyphens. Keep sample.csv at most 64 KiB and expected.json at most 256 KiB. These are review limits on public examples. The private reader accepts larger statements as documented in the guide.
-
-测试账户标识请用 DEMO-H 这样的虚构值。DEMO- 后接 1–32 个大写英文字母、数字或连字符。公开示例的 sample.csv 不超过 64 KiB，expected.json 不超过 256 KiB。自己电脑上的原件读取上限见接入指南。
-
-From a trusted checkout, check a separate proposed tree containing the complete connectors directory. The tool loads its own reader, checks catalog compatibility, and treats the other tree as data. It never runs code from the proposed copy. Only use fictional inputs. Check every row manually before submitting.
-
-在可信版本的根目录下，指定含完整 connectors 目录的提案副本。工具使用自身读取器检查兼容性，不运行提案中的程序。仅使用虚构数据，提交前逐行人工核对。
+将 `maple-deposit` 换成实际编号，用 Python 3.12 或更新版本执行。下面的试读使用虚构样本。本机核对时可以改用项目目录外的自有文件，并指定实际账户币种。私人文件及结果均不提交。
 
 ~~~sh
-python3 -ISB review.py proposal ../candidate
+python3 -ISB check.py check connectors/maple-deposit
+python3 -ISB check.py preview connectors/maple-deposit --file connectors/maple-deposit/fixtures/sample.csv --currency USD
+python3 -ISB review.py proposal .
 ~~~
 
-Maintainers should review code and workflow changes separately. After checking a format, regenerate the catalog and run the checks in the [README](README.md). Before a release, generate a fresh manifest with the following command from a clean copy without Git history. Review the diff before replacing RELEASE.json. Keep the temporary output outside that folder.
+## Send a pull request / 提交提案
 
-维护者请单独审核代码和工作流变更。核对格式后重建目录，执行[首页校验](README.md)。发行前在不含 Git 历史的干净副本运行以下命令，输出保存到副本外，核对差异后再替换 RELEASE.json。
+Fork the repository, put the reviewed files on a new branch and open a pull request against main. Describe the region, institution, export steps, supported product, a successful check and a rejected case. Keep all examples fictional. For a compatible update, increase the revision. Use a new ID for an incompatible variant. Maintainers handle the [review and signed release](PUBLISHING.md).
 
-~~~sh
-python3 -ISB review.py manifest > ../candidate-manifest.json
-~~~
-
-## Permission · 贡献授权
-
-You retain copyright in your work. Submit only files you have the right to share under the [MIT License](LICENSE), including commercial reuse. The project does not require real bank exports to validate a contribution.
-
-贡献者保留著作权。仅提交有权按 [MIT 许可](LICENSE)共享的内容，包括允许商业复用。无需提交真实银行导出文件。
+派生仓库，在新分支加入核对过的文件，向 main 发起拉取请求。说明地区、机构、产品、导出步骤、一个成功样例和一个拒绝样例，只使用虚构数据。兼容更新递增版本，不兼容的格式另起编号。维护者负责[审核、更新目录与签名](PUBLISHING.md)。

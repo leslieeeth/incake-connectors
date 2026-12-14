@@ -1,0 +1,59 @@
+# Review and distribution / 审核与分发
+
+## Review a proposal / 审核提案
+
+Use a trusted copy at the target commit. In an isolated directory, inspect the submitted diff as plain text. Run the proposal check from the trusted copy against the complete proposed `connectors/` tree. The pull request check reads only this data with base-branch tools and limits changes within that tree to a single format. Check the rest of the diff separately. It has read-only repository permissions and no signing step.
+
+从目标提交取可信工具，在隔离目录按纯文本查看变更。使用可信副本检查提案中完整的 `connectors/` 目录。拉取请求使用目标分支的工具读取数据，格式目录内只接受单个格式，目录外变更须另行核对。自动检查只有仓库读取权限，不接触签名。
+
+~~~sh
+python3 -ISB review.py proposal ../proposal
+~~~
+
+Record the region, institution, account product, export steps and version. Check privacy and provenance for every field. Reconcile purchases, refunds and payments by hand. Check missing columns, mixed accounts, wrong currencies, unsupported periods and balances. A file without period declarations only establishes observed activity.
+
+记录地区、机构、产品、导出路径与版本。逐字段核对隐私、来源和分享权限，手算消费、退款与还款。核对缺列、混户、币种冲突、账期与余额。未声明完整账期时只能确认观察到的交易。
+
+## Prepare a release / 准备版本
+
+Integrate the reviewed data on a maintainer branch. Run `python3 -ISB build_catalog.py`. For every export, mirror the version and digest from `catalog.json` in `institutions.json`. Use a stable institution ID, actual two-letter region, bilingual institution and export names, aliases and a product of `deposit` or `credit_card`. Set the status to `candidate` while checks are pending. Only mark a revision `active` after all three reviews are recorded.
+
+在维护分支集成审核过的文件。执行 `python3 -ISB build_catalog.py`，把版本与摘要从 `catalog.json` 同步到 `institutions.json`。记录稳定机构编号、实际地区双字母代码、机构和导出格式的中英文名、别名及产品。待审版本使用 `candidate`，完成以下三项后方可改为 `active`。
+
+| Field | Evidence |
+|---|---|
+| `holder_verified` | Holder verified the export locally. No private evidence is submitted. / 持有人已在本地核对导出，不提交私人凭证 |
+| `posting_verified` | Synthetic records agreed with the app through reconciliation. / 已在主程序用虚构样本核对入账及余额 |
+| `distribution_reviewed` | Permission, provenance and privacy reviewed. / 已核对分发权限、来源与隐私 |
+
+For each active format, add a `publication.json` entry keyed by format ID under `formats`. Include only `guide` (export steps, up to 2,048 characters) and `changes` (up to 512 characters). Published revision metadata and mapping bytes are immutable. Increment the revision even for a guide correction. To withdraw, append the original `format_id`, `revision` and `mapping_sha256` as one object in `withdraw`. If retiring the current version, change its status to `withdrawn` and remove its notes from `formats`.
+
+每个生效格式在 `publication.json` 的 `formats` 中按编号登记，内容仅含 `guide` 导出步骤和 `changes` 更新内容。已发布版本的映射和元数据固定，修订说明也要递增版本。撤回时将原编号、版本和摘要组成的对象加入 `withdraw`。停用当前版时，状态改为 `withdrawn`，同时从 `formats` 移除对应说明。
+
+Update the release notes and version, regenerate checksums and run the checks from [CI](.github/workflows/verify.yml). The form tests also use Node.js 22 or newer.
+
+更新版本号与发行说明，重建摘要，执行[自动检查](.github/workflows/verify.yml)中的所有检查。表单测试另需 Node.js 22 或更新版本。
+
+~~~sh
+python3 -ISB review.py manifest > ../manifest.json
+mv ../manifest.json RELEASE.json
+python3 -ISB review.py release
+~~~
+
+## Sign offline / 离线签名
+
+Use a clean checkout of the [public signer](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d) and a separate Python 3.12 environment with cryptography 51.0.1. The signer uses the app’s protocol, signature verification and revision checks. Start from the latest published `catalog` branch in a separate directory. Keep the signing seed outside both repositories and the output directory, readable only by its owner.
+
+使用[公开签名工具](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d)的干净副本，以及装有 cryptography 51.0.1 的独立 Python 3.12 环境。工具复用主程序的签名校验和版本检查。另取最新 `catalog` 分支作为上一版本。签名种子单独保存，仅持有人可读，不进入源码、产物或自动化环境。
+
+~~~sh
+python3 -IB publish.py --app ../incake --key-file "$SEED" --previous ../catalog/v1 --output ../next-v1
+~~~
+
+Use `--initial` instead of `--previous` only for the first catalog. To rotate, use the new seed with `--key-file` and the previous one with `--previous-key-file`. Refresh before the 30-day expiry even if no formats change. Keep earlier revisions and withdrawals. Never publish rehearsal data.
+
+只有首版使用 `--initial` 代替 `--previous`。轮换时用 `--key-file` 指定新种子，`--previous-key-file` 指定旧种子。即使格式未变化，也应在默认的 30 天有效期内重新签发，保留历史版本和撤回记录。演练数据不得发布。
+
+Publish the completed directory as `v1/` on the `catalog` branch. It contains a signed `catalog.json`, an `offline.json` bundle and versioned mappings under `formats/`. Verify online refresh and offline import with isolated accounts before announcing the update. Only reviewed mappings are distributed. No statements, fixtures or scripts belong on that branch.
+
+将完整产物放在 `catalog` 分支的 `v1/` 下，包含签名目录、离线包及按版本和摘要定位的映射。用隔离账户复核在线刷新和离线导入后再公告。该分支只分发已审核格式，不包含账单、样本或脚本。

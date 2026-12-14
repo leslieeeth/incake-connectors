@@ -19,6 +19,10 @@ LIMITS = {
 }
 PUBLIC = {
     ".gitattributes", "__init__.py", "build_catalog.py", "catalog.json", "check.py",
+    "contribute.html", "test_contribute.py", "publish.py", "publication.json", "PUBLISHING.md",
+    "convert.py", "test_convert.py", "test_layout.py",
+    "manual_csv.py", "institutions.py", "institutions.json",
+    "test_manual_csv.py", "test_institutions.py",
     "facts.schema.json", "review.py", "test_review.py", "verify.py", "VERSION",
     "README.md", "GUIDE.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "RELEASE_NOTES.md",
     ".github/workflows/verify.yml", ".github/pull_request_template.md",
@@ -59,6 +63,8 @@ def inventory(root, names):
         folder = pending.pop()
         require(kind(folder) == "directory")
         for path in folder.iterdir():
+            if path == root / ".git" and kind(path) == "directory":
+                continue
             relative = path.relative_to(root)
             if kind(path) == "directory":
                 require(relative in subdirs)
@@ -86,11 +92,8 @@ def data_review(root, *, proposal=False):
             require(kind(path) == "file" and path.stat().st_size <= limit)
             remaining -= path.stat().st_size
             require(remaining >= 0)
-        # This convention catches accidental substitutions, not authorship.
-        # A reviewer must still examine every proposed row and its provenance.
-        expected = json.loads(bounded(fixtures / "expected.json", LIMITS["fixtures/expected.json"]),
-                              object_pairs_hook=TOOLS["unique"])
-        require(re.fullmatch(r"DEMO-[A-Z0-9-]{1,32}", expected["identity_evidence"]))
+    # The trusted builder checks invented account markers or a required
+    # null when there is no account column. All rows still need manual review.
     catalog = TOOLS["catalog"](root)
     payload = encode(catalog)
     require(len(payload) <= 262144)
@@ -98,6 +101,12 @@ def data_review(root, *, proposal=False):
         baseline = {item["id"]: item for item in TOOLS["catalog"](ROOT)["formats"]}
         proposed = {item["id"]: item for item in catalog["formats"]}
         require(baseline.keys() <= proposed.keys())
+        changed = proposed.keys() - baseline.keys()
+        for key in baseline:
+            if any((ROOT / "connectors" / key / name).read_bytes() != (formats / key / name).read_bytes()
+                   for name in LIMITS):
+                changed.add(key)
+        require(len(changed) <= 1)
         for key, old in baseline.items():
             new = proposed[key]
             if old["mapping_sha256"] != new["mapping_sha256"]:
@@ -107,8 +116,29 @@ def data_review(root, *, proposal=False):
     return catalog
 
 
+def publication(root, institutions):
+    plan = json.loads(bounded(root / "publication.json", 262144), object_pairs_hook=TOOLS["unique"])
+    require(set(plan) == {"version", "formats", "withdraw"} and type(plan["version"]) is int
+            and plan["version"] == 1 and type(plan["formats"]) is dict and type(plan["withdraw"]) is list)
+    active = {item["format_id"] for item in institutions["available"](root=root)}
+    require(active == plan["formats"].keys())
+    for notes in plan["formats"].values():
+        require(type(notes) is dict and notes.keys() == {"guide", "changes"})
+        for field, limit in (("guide", 2048), ("changes", 512)):
+            value = notes[field]
+            require(type(value) is str and value == value.strip() and 0 < len(value) <= limit
+                    and value.isprintable())
+    for pin in plan["withdraw"]:
+        require(type(pin) is dict and pin.keys() == {"format_id", "revision", "mapping_sha256"})
+        institutions["_proof"](pin["format_id"], pin["revision"], pin["mapping_sha256"])
+
+
 def manifest(root):
     catalog = data_review(root)
+    # Execute only the trusted local implementation. Candidate rows are data.
+    institution_tools = runpy.run_path(str(ROOT / "institutions.py"))
+    institution_tools["validate_directory"](root=root)
+    publication(root, institution_tools)
     names = PUBLIC | {"connectors/" + row["id"] + "/" + name
                       for row in catalog["formats"] for name in LIMITS}
     if (root / "RELEASE.json").exists():
@@ -124,6 +154,10 @@ def manifest(root):
     return {"version": version, "schema_version": schema, "catalog_version": catalog["version"], "sha256": entries}
 
 
+def release(root):
+    require(encode(manifest(root)) == bounded(root / "RELEASE.json", 1024 * 1024))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="mode", required=True)
@@ -136,12 +170,11 @@ def main():
             data_review(args.root.absolute(), proposal=True)
         elif args.mode == "catalog":
             data_review(ROOT)
+        elif args.mode == "manifest":
+            sys.stdout.buffer.write(encode(manifest(ROOT)))
+            return
         else:
-            raw = encode(manifest(ROOT))
-            if args.mode == "manifest":
-                sys.stdout.buffer.write(raw)
-                return
-            require(raw == bounded(ROOT / "RELEASE.json", 1024 * 1024))
+            release(ROOT)
     except (ValueError, TypeError, OSError, ArithmeticError, RecursionError, KeyError, IndexError, AttributeError):
         # Never log candidate-controlled paths, field values or parser tracebacks.
         sys.exit("Review failed. Check the layout, synthetic fixtures, revisions and catalog locally.")

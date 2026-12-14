@@ -1,33 +1,25 @@
-# incake-connectors 1.0.0-rc.1
+# incake-connectors 1.0.0-rc.4
 
-**Release candidate · 候选版**
+- Open [contribute.html](contribute.html) locally to design an export, preview synthetic transactions and download the four proposal files. 在本机制作格式、预览虚构流水并下载四个提案文件。
+- The proposal check reads one format with the trusted reader. The reader matches incake 0.1.0-beta.2. 提案按单个格式审核，读取器与 incake 0.1.0-beta.2 一致。
+- Reviewed formats can ship as signed updates or an offline bundle. This release contains six fictional examples and no approved bank exports. 经审核的格式可单独签名分发和离线导入。本版提供六个虚构示例，尚无已审核上线的银行格式。
 
-Statement facts / 账单事实协议 / 1.0-draft.1
+## 1.0.0-rc.3
 
-Catalog / 目录结构 / 1
+- Record manual entries from a [three-column table](GUIDE.md#manual). 用中英文三列模板补记交易。
+- Keep developer examples separate from reviewed bank formats. The live directory starts empty. 开发样本与正式格式分列，当前没有经审核上线的银行格式。
+- Verify an adopted mapping against its original revision and digest, even after a directory change. 目录变化后，仍可按原版本与摘要校验已采用的映射。
 
-## What to try · 试用重点
+## 1.0.0-rc.2
 
-Start with the [quick checks](README.md) on Python 3.12 or newer. The two fictional exports exercise signed amounts, separate debit and credit fields, observed dates, a gap and a period with no activity. The [guide](GUIDE.md) takes you through building a third format and catching a balance mismatch offline.
+- Convert selected Firefly III v3 and bank2ynab CSV configurations into local drafts. 将部分已有配置转为本地映射草稿。
+- Read seven date patterns and headerless files. Keep the original record number. 支持七种日期格式和无表头文件，保留原始逻辑行号。
+- Try four new Harbor examples, including a card statement. 新增四份虚构样本，包含信用卡、缺账号列和缺币种列的情形。
 
-用 Python 3.12 或更新版本完成[快速验证](README.md)。两个虚构样本覆盖有符号金额、收支分列、观察日期、账期缺口和零流水。可按[接入指南](GUIDE.md)离线创建第三种格式并验证余额不平的处理。
+[Try the examples](README.md)　[Conversion guide](GUIDE.md#convert)
 
-Only single-account, single-currency, booked deposit activity is supported. No official bank coverage is claimed. This package contains no desktop installer. Desktop terms are separate from the [MIT license](LICENSE) for this project.
+## 1.0.0-rc.1
 
-只支持单账户、单币种的存款已记账流水。示例不代表银行官方支持。此包不含桌面安装程序。桌面程序单独授权，本项目采用 [MIT 许可](LICENSE)。
+Initial CSV reader with two fictional bank exports, an offline preview and a format guide.
 
-## Verify the archive · 核对发行包
-
-Compare the SHA-256 of the ZIP with the independently supplied release digest before running anything. Unpack into a fresh directory. Inside the directory containing VERSION, run the following commands.
-
-运行前先核对 ZIP 的 SHA-256 与独立获得的发行摘要。解压到新目录，在 VERSION 所在目录执行下列命令。
-
-~~~sh
-python3 -ISB review.py release
-python3 -ISB verify.py
-python3 -ISB test_review.py
-~~~
-
-The first check expects only the distributed files. It compares the catalog, protocol version and all payload digests with RELEASE.json. A local manifest alone cannot establish who supplied a package. Use an earlier verified archive to roll back and compare previews before adopting changes.
-
-第一项检查要求目录只含发行文件，并核对目录清单、协议版本和各文件摘要。仅靠包内 RELEASE.json 无法确认发布者身份。需要回退时，请使用已验证的旧包，先比较前后预览再决定是否采用。
+首版提供两个虚构银行示例、离线预览及格式教程。

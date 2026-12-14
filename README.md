@@ -1,54 +1,38 @@
-# incake CSV connectors · 账单接入工具
+# incake connectors
 
-**incake desktop downloads will be announced here when available.** The desktop app is licensed separately.
+[Download the toolkit](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip)　[中文](#中文)　[incake for Mac](https://github.com/leslieeeth/incake)
 
-桌面版开放下载时将在此公告。桌面程序单独授权。
+## Make a bank or credit card format
 
-[1.0.0-rc.1 · Release notes / 发行说明](RELEASE_NOTES.md) · [MIT License / 许可](LICENSE)
+1. Extract the toolkit and open **[contribute.html](contribute.html)** in a browser. It works offline.
+2. Choose the account type and enter public column headings in export order. Use **Ignore** to keep an unused column in its original position. Check how a purchase and a refund appear in the preview.
+3. Download the ZIP. Review all four files, extract them into your working copy, then [check the example and propose it](CONTRIBUTING.md).
 
-Turn a single-account deposit CSV into statement facts locally. Python 3.12+ and the standard library are enough. No incake installation, network or bank login is needed.
+The form creates fictional transactions. Never upload a statement, screenshot, account number or private preview. For headerless files, period declarations or other layouts, see the [mapping guide](GUIDE.md) and [configuration converter](GUIDE.md#convert).
 
-在本地把单账户存款 CSV 转成账单事实。只需 Python 3.12 或更高版本，无需安装主程序、联网或登录银行。
+## Try a format
 
-[Add a third format · 新增第三种格式](GUIDE.md) · [Review · 贡献审查](CONTRIBUTING.md) · [Privacy · 隐私](SECURITY.md)
+Python 3.12 or newer, standard library only. This example contains a purchase, a refund and a payment. Supply the billing currency when the export has no currency column.
 
-## Try it · 本地试用
+~~~sh
+python3 -ISB check.py check connectors/harbor-card
+python3 -ISB check.py preview connectors/harbor-card --file connectors/harbor-card/fixtures/sample.csv --currency USD
+~~~
 
-Run these commands from the directory containing `check.py`. On Windows, replace `python3` with `py -3.12` if needed.
+In incake, open **Accounts → Statement formats** to check for updates. The six bundled examples stay out of the [signed directory](https://github.com/leslieeeth/incake-connectors/tree/catalog/v1). [Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml) or [use the manual template](GUIDE.md#manual).
 
-在 `check.py` 所在目录执行。Windows 可将 `python3` 换成 `py -3.12`。
+## 中文
 
-```sh
-python3 -ISB review.py catalog
-python3 -ISB verify.py
-python3 -ISB check.py check connectors/north-demo
-python3 -ISB check.py check connectors/south-demo
-python3 -ISB check.py preview connectors/south-demo --file connectors/south-demo/fixtures/sample.csv
-```
+[下载工具包](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip)　[下载 incake](https://github.com/leslieeeth/incake)
 
-`check` compares parsed facts with a hand-written expectation. `preview` prints counts, format ID, revision and mapping digest. Add `--show-facts` only with invented data. The output includes account evidence and transaction descriptions.
+1. 解压工具包，在浏览器打开 **[contribute.html](contribute.html)**，可离线使用。
+2. 选择存款或信用卡，按照导出顺序填写公开列名。无关列选「忽略」，保留它的位置。对照预览检查消费和退款的正负方向。
+3. 下载 ZIP，逐一查看四个文件，解压到项目副本，再[验证并提交格式](CONTRIBUTING.md)。
 
-`check` 对照人工编写的预期结果。默认预览只打印计数、格式编号、版本和映射摘要。`--show-facts` 会输出账户标识和交易摘要，仅用于虚构样本。
+表单只生成虚构流水。请勿上传账单、截图、账号或私人预览。无表头、带账期声明等格式可参考[映射教程](GUIDE.md)或[配置转换](GUIDE.md#convert)。
 
-| Fictional format · 虚构格式 | What to look for · 核对重点 |
-|---|---|
-| [North Demo Bank](connectors/north-demo/fixtures/sample.csv) | Signed amounts, duplicate-looking payments, no declared period. 有符号金额，同日同额两笔都保留，未声明账期。 |
-| [South Demo Bank](connectors/south-demo/fixtures/sample.csv) | Separate debit and credit, decimal comma, two periods with a gap. 收支分列，逗号小数，1 月 11–19 日未覆盖，后一段零流水。 |
+用 Python 3.12 或更新版本运行上方两条命令，即可验证信用卡示例并在本机试读。示例包含一笔消费、一笔退款和一笔还款。没有币种列时，需指定结算币种。
 
-These examples carry no endorsement from a real bank. The [facts schema](facts.schema.json) is a draft. The reader, mappings, documentation and synthetic examples are available under the [MIT License](LICENSE).
+在 incake 的「账户 → 账单格式」检查更新。六个虚构示例仅供开发，不进入[签名目录](https://github.com/leslieeeth/incake-connectors/tree/catalog/v1)。找不到合适格式时，可以[建议新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)或使用[手记模板](GUIDE.md#manual)。
 
-两个示例均为虚构，不代表真实银行支持或背书。[事实协议](facts.schema.json)仍为草案，读取器、映射、文档和合成示例均采用 [MIT 许可](LICENSE)。
-
-## Scope · 边界
-
-- Booked movements in one currency only. Use the original amount and direction. Pending records, holdings, currency exchanges, PDFs and executable rules are outside this format.
-- 每份文件仅支持一个账户、一种币种的已记账流水。不支持待入账、持仓、换汇、PDF 或可执行规则。
-- The reader reports facts. Account ownership, matching, categorization, entries and reports belong to the selected ledger in the app.
-- 工具只提取事实。账户归属、匹配、分类、分录和报表由主程序按当前账本处理。
-
-
-## Contribute · 参与贡献
-
-To propose a format, start with the [offline walkthrough](GUIDE.md). To report a parser problem, describe a synthetic reproduction in Issues. Do not upload real statements, screenshots, logs or private output. For sensitive problems, follow the [security policy](SECURITY.md).
-
-新增格式请从[离线教程](GUIDE.md)开始。普通解析问题可在 Issues 描述合成复现步骤。请勿上传真实账单、截图、日志或私人输出。敏感问题按[安全说明](SECURITY.md)私下反馈。
+[Review and distribution / 审核与发布](PUBLISHING.md)　[Security / 隐私](SECURITY.md)　[MIT](LICENSE)

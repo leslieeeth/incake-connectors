@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import runpy
+import shutil
 import subprocess
 import sys
 import unittest
@@ -26,6 +27,15 @@ ALT, SOUTH = sample("south-demo")
 
 
 class Contract(unittest.TestCase):
+    def test_components(self):
+        for name in ("layout", "convert", "manual_csv", "institutions"):
+            with self.subTest(component=name):
+                subprocess.run([sys.executable, "-ISB", "test_" + name + ".py"], cwd=ROOT, check=True)
+
+    @unittest.skipUnless(shutil.which("node"), "Form tests need Node.js")
+    def test_contributor(self):
+        subprocess.run([sys.executable, "-ISB", "test_contribute.py"], cwd=ROOT, check=True)
+
     def test_all_directories(self):
         for folder in sorted((ROOT / "connectors").iterdir()):
             if not folder.is_dir():
@@ -34,7 +44,8 @@ class Contract(unittest.TestCase):
                 m, data = sample(folder.name)
                 self.assertEqual(reader["mapping"](m)["id"], folder.name)
                 expected = reader["read"](folder / "fixtures/expected.json", 16 * 1024 * 1024)
-                self.assertEqual(parse(m, data), json.loads(expected, object_pairs_hook=reader["unique"]))
+                target = json.loads(expected, object_pairs_hook=reader["unique"])
+                self.assertEqual(reader["parse_fixture"](m, data, target), target)
 
     def test_cli_redaction(self):
         result = subprocess.run([sys.executable, "-ISB", "check.py", "preview", "connectors/north-demo",
