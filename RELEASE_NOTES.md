@@ -1,4 +1,10 @@
-# incake-connectors 1.0.0-rc.4
+# incake-connectors 1.0.0-rc.5
+
+- Test date rules against the engine in the incake 0.1.0-beta.4 candidate. The seven original rules use protocol 1. Timestamps and other new date patterns require protocol 2.
+- 新增时间戳、英文月份和两位年份规则。180 份只读试读配置由应用提供，尚未通过真实账单审核的格式不能用于自动入账。
+- Preserve the original offline bundle for protocol 1. When newer mappings are present, the full offline bundle also includes protocol 2. Both use the same signed history.
+
+## 1.0.0-rc.4
 
 - Open [contribute.html](contribute.html) locally to design an export, preview synthetic transactions and download the four proposal files. 在本机制作格式、预览虚构流水并下载四个提案文件。
 - The proposal check reads one format with the trusted reader. The reader matches incake 0.1.0-beta.2. 提案按单个格式审核，读取器与 incake 0.1.0-beta.2 一致。

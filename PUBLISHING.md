@@ -67,3 +67,16 @@ Publish the completed directory as `v1/` on the `catalog` branch. It contains a 
 The catalog-renewal environment is restricted to the main branch. It supplies CATALOG_SIGNING_SEED only to the signing step. Treat workflow changes and changes to the pinned signer as security-sensitive. Review them before merging. A key rotation requires a manual update to the signer and environment. Monitor the scheduled workflow for inactivity or disabled runs.
 
 续签只保留现有已签名内容。新增格式、修订、撤回和密钥轮换仍由维护者审核并单独签发。提案检查不使用签名环境。工作流及签名工具的改动须经人工审查。轮换时同步更新签名工具、校验摘要及受限环境密钥。定期检查任务是否因仓库不活跃而停用。
+
+## Reader compatibility / 读取器兼容性
+
+The app carries the parser. The checker in this repository verifies proposals offline.
+Use the protocol implied by the date rule. The app rejects declarations that disagree
+with the mapping. Publish `offline.json` for the original layouts. When generated,
+also publish `offline-full.json` for readers that support both protocols. Renew both
+against the same signed catalog. Never use the synthetic fixtures as evidence of a
+bank's actual columns, account ownership, or currency.
+
+解析器随应用更新。本仓的读取器用于离线验证。日期规则决定协议版本，原有格式的离线包保留为
+`offline.json`。有新版格式时，同时发布包含两代映射的 `offline-full.json`，两份离线包共用同一份签名目录。
+应用内的试读配置不能用作持有人核验或入账审核证据。

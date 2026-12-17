@@ -7,6 +7,7 @@ const first = 'c1e54da7b0e2f86a86a358e522cf9863864bc6c2'
 const day = 86400
 const catalog = 'v1/catalog.json'
 const offline = 'v1/offline.json'
+const full = 'v1/offline-full.json'
 const limit = 32 * 1024 * 1024
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const canonical = obj => JSON.stringify(obj, (_, value) =>
@@ -31,13 +32,13 @@ function validate(raw, key, now) {
 }
 
 function mappings(items, read) {
-  const history = new Map(), latest = new Map(), packages = {}
+  const history = new Map(), latest = new Map(), packages = {}, legacy = {}
   check(items.length <= 2048)
   for (const item of items) {
     const row = item.row
     const id = row.format_id, revision = row.revision, digest = row.mapping_sha256
     check(row.status === 'active' && row.holder_verified === true && row.posting_verified === true &&
-      row.distribution_reviewed === true && typeof item.withdrawn === 'boolean' && item.protocol === 1)
+      row.distribution_reviewed === true && typeof item.withdrawn === 'boolean' && [1,2].includes(item.protocol))
     check(/^[a-z][a-z0-9-]{0,63}$/.test(id) && Number.isSafeInteger(revision) && revision > 0)
     check(/^[a-f0-9]{64}$/.test(digest) && !history.has(id + '/' + revision))
     history.set(id + '/' + revision, item)
@@ -50,17 +51,28 @@ function mappings(items, read) {
     const raw = read('v1/' + path)
     check(raw.length === item.length && raw.length <= 16384 && sha(raw) === item.row.mapping_sha256)
     paths.push('v1/' + path)
-    if (latest.get(item.row.format_id) === item) packages[path] = raw.toString('base64')
+    if (latest.get(item.row.format_id) === item) {
+      packages[path] = raw.toString('base64')
+      if (item.protocol === 1) legacy[path] = packages[path]
+    }
   }
-  return { paths, packages }
+  const bundles = {[offline]:legacy}
+  if (Object.keys(legacy).length !== Object.keys(packages).length) {
+    paths.push(full)
+    bundles[full] = packages
+  }
+  return {paths, bundles}
 }
 
 export function renew({read, files, now, publicKey, getSeed, bootstrap = false}) {
   const old = validate(read(catalog).toString(), publicKey, now)
   const doc = old.signed
-  const { paths, packages } = mappings(doc.formats, read)
+  const {paths, bundles} = mappings(doc.formats, read)
   check(canonical(paths.sort()) === canonical([...files].sort()))
-  check(canonical({catalog: old, packages}) === read(offline).toString())
+  for (const [path,packages] of Object.entries(bundles)) {
+    const bytes = read(path)
+    check(bytes.length <= limit && canonical({catalog:old, packages}) === bytes.toString())
+  }
   if (doc.expires - now > 10 * day && !bootstrap) return null
   check(now + 30 * day > doc.expires)
   const seed = getSeed()
@@ -71,8 +83,12 @@ export function renew({read, files, now, publicKey, getSeed, bootstrap = false})
   const signed = {...doc, issued:now, expires:now + 30 * day, sequence:doc.sequence + 1}
   const signature = sign(null, message(signed), key).toString('hex')
   const next = validate(canonical({signed, signature}), publicKey, now)
-  const result = {[catalog]:canonical(next), [offline]:canonical({catalog:next, packages})}
-  check(Buffer.byteLength(result[catalog]) <= 2097152 && Buffer.byteLength(result[offline]) <= limit)
+  const result = {[catalog]:canonical(next)}
+  check(Buffer.byteLength(result[catalog]) <= 2097152)
+  for (const [path,packages] of Object.entries(bundles)) {
+    result[path] = canonical({catalog:next, packages})
+    check(Buffer.byteLength(result[path]) <= limit)
+  }
   return result
 }
 
@@ -120,7 +136,7 @@ function run() {
     git(['update-index','--add','--cacheinfo','100644',blob,path])
   }
   const tree = oid(['write-tree'])
-  check(oid(['diff-tree','--no-commit-id','--name-only','-r',head,tree]) === [catalog,offline].join('\n'))
+  check(oid(['diff-tree','--no-commit-id','--name-only','-r',head,tree]) === Object.keys(result).sort().join('\n'))
   const doc = JSON.parse(result[catalog]).signed
   const commit = oid(['commit-tree',tree,'-p',head,'-m','Renew signed catalog and offline bundle, sequence '+doc.sequence])
   git(['update-ref','refs/heads/catalog',commit,head])

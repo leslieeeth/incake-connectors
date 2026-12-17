@@ -26,7 +26,7 @@ jobs:
           git remote add origin https://github.com/leslieeeth/incake-connectors.git
           git fetch --no-tags origin "${GITHUB_SHA}" refs/heads/catalog:refs/heads/catalog
           git show "${GITHUB_SHA}:.github/renew.mjs" > ../renew.mjs
-          echo 'f09a5950364a3d3990783e8f21af308f9bc390dab11da66ce88f5760624b9d1c  ../renew.mjs' | sha256sum -c -
+          echo '8238ab5e0e395b8d6715c6ebf7ec1ad62087e991018ec1a05fb17c23dd3113ac  ../renew.mjs' | sha256sum -c -
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           echo "BASE=$(git rev-parse refs/heads/catalog)" >> "$GITHUB_ENV"
@@ -35,7 +35,7 @@ jobs:
         env:
           CATALOG_SIGNING_SEED: ${{ secrets.CATALOG_SIGNING_SEED }}
         run: node ../renew.mjs
-      - name: Publish both files in one fast-forward and check the remote commit
+      - name: Publish all files in one fast-forward and check the remote commit
         working-directory: data.git
         env:
           GH_TOKEN: ${{ github.token }}

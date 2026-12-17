@@ -50,3 +50,22 @@ test('reject changed files, bad signatures, unreviewed entries and incorrect key
   assert.throws(()=>renew({...input(),files:[...input().files,'v1/proposal']}))
   assert.throws(()=>renew({...input(),getSeed:()=>Buffer.alloc(32)}))
 })
+
+test('mixed protocol renewals preserve the legacy subset and verify both files before signing',()=>{
+  const params=input()
+  params.signed.formats[2].protocol=2
+  const catalog={signed:params.signed,signature:sign(null,payload(params.signed),privateKey).toString('hex')}
+  const full='v1/offline-full.json'
+  params.data['v1/catalog.json']=Buffer.from(canonical(catalog))
+  params.data['v1/offline.json']=Buffer.from(canonical({catalog,packages:{}}))
+  params.data[full]=Buffer.from(canonical({catalog,packages:params.packages}))
+  params.files.push(full)
+  const result=renew(params)
+  const next=JSON.parse(result['v1/catalog.json'])
+  assert.deepEqual(JSON.parse(result[full]),{catalog:next,packages:params.packages})
+  assert.deepEqual(JSON.parse(result['v1/offline.json']),{catalog:next,packages:{}})
+  let called=false
+  params.data[full]=params.data['v1/offline.json']
+  assert.throws(()=>renew({...params,getSeed:()=>{called=true; return getSeed()}}))
+  assert.equal(called,false)
+})
