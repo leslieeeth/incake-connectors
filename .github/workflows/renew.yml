@@ -1,0 +1,50 @@
+name: Renew signed catalog
+
+on:
+  schedule:
+    - cron: '17 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: signed-catalog-renewal
+  cancel-in-progress: false
+
+jobs:
+  renew:
+    if: github.repository == 'leslieeeth/incake-connectors' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: catalog-renewal
+    permissions:
+      contents: write
+    steps:
+      - name: Read pinned signer and published data without checking out a working tree
+        run: |
+          git init -q --bare data.git
+          cd data.git
+          git remote add origin https://github.com/leslieeeth/incake-connectors.git
+          git fetch --no-tags origin "${GITHUB_SHA}" refs/heads/catalog:refs/heads/catalog
+          git show "${GITHUB_SHA}:.github/renew.mjs" > ../renew.mjs
+          echo 'f09a5950364a3d3990783e8f21af308f9bc390dab11da66ce88f5760624b9d1c  ../renew.mjs' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          echo "BASE=$(git rev-parse refs/heads/catalog)" >> "$GITHUB_ENV"
+      - name: Verify and renew only the signed catalog and its offline copy
+        working-directory: data.git
+        env:
+          CATALOG_SIGNING_SEED: ${{ secrets.CATALOG_SIGNING_SEED }}
+        run: node ../renew.mjs
+      - name: Publish both files in one fast-forward and check the remote commit
+        working-directory: data.git
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          candidate=$(git rev-parse refs/heads/catalog)
+          if [ "$BASE" = "$candidate" ]; then exit 0; fi
+          test "$(git rev-parse "$candidate^")" = "$BASE"
+          test "$(git ls-remote origin refs/heads/catalog | cut -f1)" = "$BASE"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin refs/heads/catalog:refs/heads/catalog
+          test "$(git ls-remote origin refs/heads/catalog | cut -f1)" = "$candidate"

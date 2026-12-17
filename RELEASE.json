@@ -8,11 +8,14 @@
     ".github/ISSUE_TEMPLATE/config.yml": "1f103c6a9dd07cd13a9a6f17ace6b813f47747eb9cb7e00488cb2073caaf91bb",
     ".github/ISSUE_TEMPLATE/format.yml": "92b1bf95f7001e22c4fe81e6e8904d01174919a490b5d097cf46b6ca5659b8cf",
     ".github/pull_request_template.md": "fe93f9efd3286c7b409bd8d62a96eb0af1287b4c5a77b54fbe75e59ffebf1396",
+    ".github/renew.mjs": "f09a5950364a3d3990783e8f21af308f9bc390dab11da66ce88f5760624b9d1c",
+    ".github/renew.test.mjs": "560a921fc51c1ea5e8ee2253a0d73f5f7c9cf78e08f816d4fe7c0079014a45d2",
+    ".github/workflows/renew.yml": "3ffcd7d4a78ad2b73fc1bd349862441eff0ebdb2beef16ee54711f1e4aa98e19",
     ".github/workflows/verify.yml": "b58e6617ca6426741070a11a7d441da13106f152d759221cf84a05e7d3ad3d5b",
     "CONTRIBUTING.md": "757907df57bf356a1b0b87dd05f090b388543adf481c8a3cf14722011c7cff44",
     "GUIDE.md": "ccee6e8d420db918e45e5f9cfcd245f5d1f0edf235938f0772e9ef22d981adf4",
     "LICENSE": "d475c0939f8929ebd829a934129fc8ac1bab42a9e4e9d4cae917054fadbd03ee",
-    "PUBLISHING.md": "9bf6a49035aa7d523b08a6eb3094110561eb3e4ba24895bd8877aca0fc52336b",
+    "PUBLISHING.md": "224195449ec98059f6c195f78b89e1108c453f3ff8f312f2d3230c7ed1a453a4",
     "README.md": "c4c50e30c27dfc6039145ab4abd947ab9783d8791e2fa816e8bb4e82eb5f6cd8",
     "RELEASE_NOTES.md": "e13a3da139c16ac8cdfec3127727df826f28e7d9fb928906819ddbb32265a8b6",
     "SECURITY.md": "a37511f33ea20b7e37f832960b4aae61f71fc27db64cd40f7a75b23763d16147",
@@ -53,13 +56,13 @@
     "manual_csv.py": "abf9e84b65c9a78a93bc57842a905aebcef95ec801bfd5e4d54f0448fac0cae5",
     "publication.json": "016072d97bbf1289d1ba3b809f0dc85a57b2245908a52bfcdbd324734431266d",
     "publish.py": "3fa2b3084592cd90f6678c0c9962c1b5cf2647a4bc43927627b54268adda814e",
-    "review.py": "69e432587bac1a0571e667723b55c825e3c71be46cca6eeef1efca3f9a78ce3b",
+    "review.py": "305547dc8b954e1f71e5298f5a1ca11416e494a3c1ec411641e33640083c4e50",
     "test_contribute.py": "ab80eb042340796849b3dd9f25c362a521342317c54834f924efd8ecf4b38308",
     "test_convert.py": "5a7a141a1b395e3426e770461cc28fd8c85f2aff38284d5ca2cd2adfba22e495",
     "test_institutions.py": "e24af8695a5558960c2b1800f4753bffe66c51175e70475c7c9fcfdbe57069b0",
     "test_layout.py": "c019f433ae430f9c188f5861472f5c4e5fec60983b7618b6fcb8b14916b77e74",
     "test_manual_csv.py": "3a8f83718c7c1114397f911e9b961942beb4efea84af72ccc5cccb6723d401c0",
     "test_review.py": "fd1c5cdd5f1307049b21b51fbb05c46816d9461d8f77755eedb5048d3db6f5ba",
-    "verify.py": "95455e35cbb186e9d54d52f6cce28ea122b298fe8cb4226a2e90b9c7461062df"
+    "verify.py": "dd300229111b539ae37446b552c44530c0885a512d257753bc2f5bedef1717ac"
   }
 }

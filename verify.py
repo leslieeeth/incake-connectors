@@ -32,6 +32,10 @@ class Contract(unittest.TestCase):
             with self.subTest(component=name):
                 subprocess.run([sys.executable, "-ISB", "test_" + name + ".py"], cwd=ROOT, check=True)
 
+    @unittest.skipUnless(shutil.which("node"), "Renewal tests need Node.js")
+    def test_renewal(self):
+        subprocess.run(["node", "--test", ".github/renew.test.mjs"], cwd=ROOT, check=True)
+
     @unittest.skipUnless(shutil.which("node"), "Form tests need Node.js")
     def test_contributor(self):
         subprocess.run([sys.executable, "-ISB", "test_contribute.py"], cwd=ROOT, check=True)

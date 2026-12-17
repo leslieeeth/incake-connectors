@@ -40,20 +40,30 @@ mv ../manifest.json RELEASE.json
 python3 -ISB review.py release
 ~~~
 
-## Sign offline / 离线签名
+## Sign format changes offline / 人工签发格式变更
 
 Use a clean checkout of the [public signer](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d) and a separate Python 3.12 environment with cryptography 51.0.1. The signer uses the app’s protocol, signature verification and revision checks. Start from the latest published `catalog` branch in a separate directory. Keep the signing seed outside both repositories and the output directory, readable only by its owner.
 
-使用[公开签名工具](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d)的干净副本，以及装有 cryptography 51.0.1 的独立 Python 3.12 环境。工具复用主程序的签名校验和版本检查。另取最新 `catalog` 分支作为上一版本。签名种子单独保存，仅持有人可读，不进入源码、产物或自动化环境。
+使用[公开签名工具](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d)的干净副本，以及装有 cryptography 51.0.1 的独立 Python 3.12 环境。工具复用主程序的签名校验和版本检查。另取最新 `catalog` 分支作为上一版本。签名种子单独保存，仅持有人可读，不进入源码、产物或提案检查。
 
 ~~~sh
 python3 -IB publish.py --app ../incake --key-file "$SEED" --previous ../catalog/v1 --output ../next-v1
 ~~~
 
-Use `--initial` instead of `--previous` only for the first catalog. To rotate, use the new seed with `--key-file` and the previous one with `--previous-key-file`. Refresh before the 30-day expiry even if no formats change. Keep earlier revisions and withdrawals. Never publish rehearsal data.
+Use `--initial` instead of `--previous` only for the first catalog. To rotate, use the new seed with `--key-file` and the previous one with `--previous-key-file`. Keep earlier revisions and withdrawals. Never publish rehearsal data.
 
-只有首版使用 `--initial` 代替 `--previous`。轮换时用 `--key-file` 指定新种子，`--previous-key-file` 指定旧种子。即使格式未变化，也应在默认的 30 天有效期内重新签发，保留历史版本和撤回记录。演练数据不得发布。
+只有首版使用 `--initial` 代替 `--previous`。轮换时用 `--key-file` 指定新种子，`--previous-key-file` 指定旧种子。保留历史版本和撤回记录。演练数据不得发布。
 
 Publish the completed directory as `v1/` on the `catalog` branch. It contains a signed `catalog.json`, an `offline.json` bundle and versioned mappings under `formats/`. Verify online refresh and offline import with isolated accounts before announcing the update. Only reviewed mappings are distributed. No statements, fixtures or scripts belong on that branch.
 
 将完整产物放在 `catalog` 分支的 `v1/` 下，包含签名目录、离线包及按版本和摘要定位的映射。用隔离账户复核在线刷新和离线导入后再公告。该分支只分发已审核格式，不包含账单、样本或脚本。
+
+## Automatic renewal / 自动续签
+
+[Renew signed catalog](.github/workflows/renew.yml) runs daily at 02:17 UTC and supports manual dispatch on main. It verifies the published catalog and offline bundle on the catalog branch. With ten days or less remaining, the signer increments the sequence and renews for 30 days. Only the initial manual dispatch against the original sequence 1 commit can renew early. A concurrent publication stops the push.
+
+每天北京时间 10:17 检查已发布目录。有 10 天或更短有效期时，续签为 30 天。首次迁移仅对原始首版提交允许手动提前续签一次。两份文件同时发布，遇到并发更新时停止推送。检查失败时可在 Actions 页面查看记录并从 main 手动重跑。
+
+The catalog-renewal environment is restricted to the main branch. It supplies CATALOG_SIGNING_SEED only to the signing step. Treat workflow changes and changes to the pinned signer as security-sensitive. Review them before merging. A key rotation requires a manual update to the signer and environment. Monitor the scheduled workflow for inactivity or disabled runs.
+
+续签只保留现有已签名内容。新增格式、修订、撤回和密钥轮换仍由维护者审核并单独签发。提案检查不使用签名环境。工作流及签名工具的改动须经人工审查。轮换时同步更新签名工具、校验摘要及受限环境密钥。定期检查任务是否因仓库不活跃而停用。

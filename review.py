@@ -25,6 +25,7 @@ PUBLIC = {
     "test_manual_csv.py", "test_institutions.py",
     "facts.schema.json", "review.py", "test_review.py", "verify.py", "VERSION",
     "README.md", "GUIDE.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "RELEASE_NOTES.md",
+    ".github/workflows/renew.yml", ".github/renew.mjs", ".github/renew.test.mjs",
     ".github/workflows/verify.yml", ".github/pull_request_template.md",
     ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/bug.yml",
     ".github/ISSUE_TEMPLATE/format.yml",
