@@ -42,9 +42,9 @@ python3 -ISB review.py release
 
 ## Sign format changes offline / 人工签发格式变更
 
-Use a clean checkout of the [public signer](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d) and a separate Python 3.12 environment with cryptography 51.0.1. The signer uses the app’s protocol, signature verification and revision checks. Start from the latest published `catalog` branch in a separate directory. Keep the signing seed outside both repositories and the output directory, readable only by its owner.
+Use a clean checkout of the [public signer](https://github.com/leslieeeth/incake/tree/84fc6369f1953d4218256684d44317a94ec7550f) and a separate Python 3.12 environment with cryptography 51.0.1. The signer uses the app’s protocol, signature verification and revision checks. Start from the latest published `catalog` branch in a separate directory. Keep the signing seed outside both repositories and the output directory, readable only by its owner.
 
-使用[公开签名工具](https://github.com/leslieeeth/incake/tree/6fe57ed266c4aadf1b3f168f983d41c1725df08d)的干净副本，以及装有 cryptography 51.0.1 的独立 Python 3.12 环境。工具复用主程序的签名校验和版本检查。另取最新 `catalog` 分支作为上一版本。签名种子单独保存，仅持有人可读，不进入源码、产物或提案检查。
+使用[公开签名工具](https://github.com/leslieeeth/incake/tree/84fc6369f1953d4218256684d44317a94ec7550f)的干净副本，以及装有 cryptography 51.0.1 的独立 Python 3.12 环境。工具复用主程序的签名校验和版本检查。另取最新 `catalog` 分支作为上一版本。签名种子单独保存，仅持有人可读，不进入源码、产物或提案检查。
 
 ~~~sh
 python3 -IB publish.py --app ../incake --key-file "$SEED" --previous ../catalog/v1 --output ../next-v1

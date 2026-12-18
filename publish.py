@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent
-APP = "6fe57ed266c4aadf1b3f168f983d41c1725df08d"
+APP = "84fc6369f1953d4218256684d44317a94ec7550f"
 PUBLIC_KEY = "7164e41e270e92eb8c9ccf702cd2a83ef4761f878db61c964696bf02ac10d584"
 
 
