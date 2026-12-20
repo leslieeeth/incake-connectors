@@ -1,75 +1,45 @@
 # incake connectors
 
-[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Get incake for Mac](https://github.com/leslieeeth/incake/releases/tag/v0.1.0-beta.4.1)
+[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Download incake for Mac](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.2/incake-0.1.0-beta.4.2-r1-macos-arm64.zip)
 
-**Which statements can I import?**
+The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports) reads **178 community CSV layouts** offline. Find your bank in the app to import a statement. Use this toolkit to describe a new export and test it with fictional transactions.
 
-| What you have | What you can do in Beta 4.1 |
-| --- | --- |
-| Bank of China debit card PDF, HSBC Hong Kong One PDF, ZA Bank monthly PDF or N26 Italian-language EUR monthly PDF | **Import** under **Month-end close → Statements and sources**. Review before posting. [See supported exports](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports) |
-| Wise English statement CSV or original multi-currency ZIP | **Import** through Wise in the app. Keep the original filename. A transaction history CSV alone cannot replace a statement |
-| 178 community CSV layouts, including HSBC Singapore, Chase and N26 Germany | **Import CSV** at month-end. Confirm the destination account and totals, then review and post |
-| Firefly III Commerzbank CSV Giro (DE) and SpareBank 1 default (NO) | **Preview only** due to ambiguous account columns |
-| Another bank export | **Enter in a batch.** Copy transactions into the [incake template](https://github.com/leslieeeth/incake/blob/main/docs/statements.md#english) under **Cash activity → Add from CSV** and review before saving |
+### Import a bank statement
 
-### Import a CSV on your Mac
+1. In **Accounts → Add account**, search for your bank. For example, search for `HSBC Singapore` and choose **HSBC Savings Account** for a four-column CSV or **HSBC Credit Card** for a three-column CSV. Use **View example** to compare the columns.
+2. Click **Choose first statement** or drop the CSV into the window. Check the account name, month and amounts. Choose the currency if prompted. Click **Add account and import**.
+3. Check the transactions in **Month-end close → Review and post**. Next month, drop the CSV on the same account’s row in **Month-end close → Statements and sources**.
 
-In **Accounts → Statement formats**, open **Community CSV formats** and search for `SG HSBC`. Choose **Savings Account** for four columns or **Credit Card** for three.
-
-Choose the account, month and CSV file. Select **Preview**, check the entries and totals, then select **Confirm import**.
-
-<details>
-<summary>See an HSBC Singapore savings statement before import</summary>
-
-<img src="https://raw.githubusercontent.com/leslieeeth/incake/main/docs/screenshots/import-en.png" width="576" alt="Two SGD entries in the Travel account, a 7.00 coffee purchase and a 3.25 refund">
-
-</details>
+**Can’t find your export?** See [PDFs, Wise statements and other sources](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports). To enter transactions using a template, go to **Cash activity → Add from CSV → Download template**. Each batch covers one account, one currency and one month, up to 100 transactions.
 
 ## 中文
 
-[查找银行](#directory)　[建议新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版](https://github.com/leslieeeth/incake/releases/tag/v0.1.0-beta.4.1)　[贡献格式](#contribute)
+[查找银行](#directory)　[贡献格式](#contribute)　[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.2/incake-0.1.0-beta.4.2-r1-macos-arm64.zip)
 
-**哪些账单可以导入？**
+[incake 桌面版](https://github.com/leslieeeth/incake#imports)内置 **178 种社区 CSV 格式**，可离线读取。导入账单时直接在应用里搜索银行。想增加一种格式，可以用这里的工具描述导出文件的列和金额规则，再用虚构交易验证。
 
-| 手里的文件 | Beta 4.1 能做什么 |
-| --- | --- |
-| 中国银行借记卡流水、汇丰香港 One 月结单、众安银行月结单、N26 意大利语欧元月结单的指定 PDF | **可以导入**。在“月结 → 账单与取数”按账户上传，核对后入账。[查看具体版式](https://github.com/leslieeeth/incake#imports) |
-| Wise 英文期间结单 CSV 或原始多币种 ZIP | **可以导入**。从月结里的 Wise 入口上传，保留原文件名。交易明细 CSV 只能补充出资信息 |
-| 178 种社区 CSV，包括汇丰新加坡、Chase、德国 N26 | **可以导入**。在月结中点“导入 CSV”，确认账户与金额后导入，再核对入账 |
-| Firefly III 德国 Commerzbank CSV Giro、挪威 SpareBank 1 default | 账号列有歧义，**仅预览** |
-| 其他银行导出文件 | **可以整理后补记**。从“收支 → 批量补记”下载[标准模板](https://github.com/leslieeeth/incake/blob/main/docs/statements.md)，填入日期、摘要和金额，核对后保存 |
+### 导入银行账单
 
-### 在 Mac 上导入 CSV
+1. 打开**账户 → 添加账户**，搜索银行。例如，搜索 `新加坡 汇丰`，四列 CSV 选**储蓄账户**，三列 CSV 选**信用卡**。点**查看示例**比对列顺序。
+2. 点**选择首份账单**或拖入 CSV，核对账户名称、月份、金额和收支方向。按提示补充币种后，点**添加账户并导入**。
+3. 在**月结 → 核对与入账**中检查交易，确认后入账。下个月，在**月结 → 账单与取数**把文件拖到同一账户行。
 
-在“账户 → 账单格式 → 社区 CSV 格式”搜索 `SG HSBC`。四列储蓄账单选 **Savings Account**，三列信用卡账单选 **Credit Card**。
-
-选择账户、月份和 CSV 文件，点“预览”。核对当月明细和合计后，点“确认导入”。
-
-<details>
-<summary>查看汇丰新加坡储蓄账单的导入预览</summary>
-
-<img src="https://raw.githubusercontent.com/leslieeeth/incake/main/docs/screenshots/import-zh.png" width="576" alt="旅行储蓄账户的两笔新加坡元交易，咖啡支出 7.00，退款 3.25">
-
-</details>
+**找不到匹配的格式？** 先查[银行 PDF、Wise 期间结单和其他来源](https://github.com/leslieeeth/incake#imports)。需要补记时，打开**收支 → 批量补记 → 下载标准表**。每份限一个账户、一个币种、一个月份，最多 100 笔。
 
 <a id="directory"></a>
 
 ## CSV layouts by region　按地区查找 CSV 格式
 
-**180 layouts across 29 countries and regions, covering 99 bank brands and other services.** The CSV column counts layouts. The list includes historical exports. All were tested with synthetic data. Actual files can differ.
+Search by bank or region. Each count refers to a distinct export layout. Check your file against the example in the app, as different accounts and export settings can produce different columns.
 
-**180 种格式，涉及 29 个国家和地区、99 个银行品牌及其他金融服务。** 表中数字代表格式数量，包含历史版本。全部格式均以合成样本测试，真实导出可能有差异。
+按银行或地区查找，表中数字为可导入的格式数。同一家银行的不同账户和导出选项可能对应不同列，请在应用里对照示例选择。
 
 <details>
-<summary>File requirements and import status　文件要求与导入状态</summary>
+<summary>File size, encoding and currencies　文件大小、编码与币种</summary>
 
-One account and one currency per CSV. Up to 4 MB, UTF-8 or Windows-1252.
+Each bank CSV can contain one account and up to 4 MiB of data in UTF-8 or Windows-1252. If the file covers multiple months, select the month to import. When the file identifies multiple settlement currencies, incake shows separate totals for each. A foreign purchase price alone does not add a balance in that currency.
 
-每份 CSV 限一个账户、一种币种，最大 4 MB，编码为 UTF-8 或 Windows-1252。
-
-The built-in layouts work offline. The [signed catalog](https://github.com/leslieeeth/incake-connectors/tree/catalog/v1) distributes separately reviewed updates.
-
-内置格式可以离线使用。另行审核的更新通过[签名目录](https://github.com/leslieeeth/incake-connectors/tree/catalog/v1)分发。
+每份银行 CSV 限一个账户，最大 4 MiB，支持 UTF-8 和 Windows-1252。跨月账单需选择导入月份。能识别多个结算币种时，系统按币种分别汇总。外币消费的原价不会单独形成账户余额。
 
 </details>
 
@@ -84,7 +54,7 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 | Czechia 捷克 (CZ) | 4 | Air Bank, Poštovní spořitelna, Raiffeisen, Česká spořitelna |
 | Denmark 丹麦 (DK) | 4 | Bankernes EDB Central, Danske Bank, Nordea, Portalbank |
 | France 法国 (FR) | 2 | Boursorama, Fortuneo |
-| Germany 德国 (DE) | 26 | Amazon Visa (LBB), Barclays, Commerzbank, Consorsbank, Deutsche Bank, DKB, flatex, ING, N26, Ostseesparkasse Rostock, Raiffeisenbank Bonn-Rhein-Sieg, Sparkasse Neubrandenburg-Demmin, Sparkasse Rhein-Neckar-Nord, Sparkasse Südholstein, Tomorrow, Volksbank Stuttgart, Volksbank Wildeshauser Geest |
+| Germany 德国 (DE) | 25 | Amazon Visa (LBB), Barclays, Commerzbank, Consorsbank, Deutsche Bank, DKB, flatex, ING, N26, Ostseesparkasse Rostock, Raiffeisenbank Bonn-Rhein-Sieg, Sparkasse Neubrandenburg-Demmin, Sparkasse Rhein-Neckar-Nord, Sparkasse Südholstein, Tomorrow, Volksbank Stuttgart, Volksbank Wildeshauser Geest |
 | Greece 希腊 (GR) | 1 | Alpha Bank |
 | Hungary 匈牙利 (HU) | 4 | Erste Bank, K&H, OTP |
 | India 印度 (IN) | 1 | ICICI Bank |
@@ -93,7 +63,7 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 | Mexico 墨西哥 (MX) | 1 | HSBC |
 | Netherlands 荷兰 (NL) | 12 | ABN AMRO, American Express, ASN Bank, bunq, bunqDesktop, NIBC, Rabobank, RegioBank, SNS |
 | New Zealand 新西兰 (NZ) | 3 | ANZ, Kiwibank, Westpac |
-| Norway 挪威 (NO) | 4 | DNB, SpareBank 1 |
+| Norway 挪威 (NO) | 3 | DNB, SpareBank 1 |
 | Poland 波兰 (PL) | 6 | Alior Bank, Bank Millennium, Bank Pekao, mBank, PKO BP, Santander |
 | Romania 罗马尼亚 (RO) | 1 | BCR |
 | Singapore 新加坡 (SG) | 3 | HSBC, POSB |
@@ -107,7 +77,7 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 | No region specified 未标地区 | 6 | Crypto.com, Hibiscus, NETELLER, Personal Capital, Revolut, Wise |
 
 <details>
-<summary>All 180 names as shown in the app　查看应用中的全部 180 个格式名称</summary>
+<summary>Export names by region　按地区查看具体导出格式</summary>
 
 **Argentina 阿根廷**
 
@@ -204,7 +174,6 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 - DE Sparkasse Rhein-Neckar-Nord
 - DE Sparkasse Südholstein
 - DE barclays barclays
-- DE commerzbank csv-giro **(Preview only / 仅预览)**
 - DE dkb csv-credit-legacy
 - DE dkb csv-giro
 - DE dkb csv-giro-legacy
@@ -278,7 +247,6 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 - NO DNB
 - NO Sparebank 1 VISA
 - NO dnb default
-- NO sparebank1 default **(Preview only / 仅预览)**
 
 **Poland 波兰**
 
@@ -382,13 +350,13 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 </details>
 
 <details>
-<summary>Sources and counting method　来源与统计方法</summary>
+<summary>Layout sources and licenses　格式来源与许可</summary>
 
-[Firefly III](https://github.com/firefly-iii/import-configurations) (87)　[bank2ynab](https://github.com/bank2ynab/bank2ynab) (93)　[Beta 4.1 source list and licenses / 原始清单与许可](https://github.com/leslieeeth/incake/blob/v0.1.0-beta.4.1/core/adapters/csv_trials.json)
+[Firefly III](https://github.com/firefly-iii/import-configurations) (85)　[bank2ynab](https://github.com/bank2ynab/bank2ynab) (93)　[Source records and licenses / 原始记录与许可](https://github.com/leslieeeth/incake/blob/main/core/adapters/csv_trials.json)
 
-154 layouts map to 99 bank brands, including historical names. Multiple markets, years and products count once per brand. For example, DKB and Deutsche Kreditbank count once. The remaining 26 layouts include credit unions, card products, other services and unclear labels. Six layouts have no region tag. GB and UK are counted together.
+The directory lists layouts available for import. The source records also include two exports whose account columns are ambiguous. The supported Commerzbank checking and SpareBank 1 Visa layouts are listed above.
 
-154 种格式按银行品牌归为 99 个，保留历史品牌，跨地区、年份和产品去重。例如 DKB 与 Deutsche Kreditbank 合并计算。其余 26 种包括信用合作机构、卡产品、其他服务和名称待确认的格式。全表有 6 种未标地区。GB 和 UK 合并统计。
+本目录只列可导入的格式。原始记录另含两种无法确定账号归属的导出格式。可导入的 Commerzbank 往来账户和 SpareBank 1 Visa 格式见上表。
 
 </details>
 
@@ -396,19 +364,22 @@ The built-in layouts work offline. The [signed catalog](https://github.com/lesli
 
 ## Add a format　贡献格式
 
-[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml) with the public product name and a fictional example.
+[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml) with the public product name, export version and fictional examples. **Keep statements, account details, screenshots and logs off GitHub.**
 
-用公开产品名和虚构示例[建议新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)。
+[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)时请写明公开产品名、导出版本，并使用虚构示例。**请勿在 GitHub 提交真实账单、账户资料、截图或日志。**
 
-**Never submit statements, screenshots, account numbers or logs.**<br>
-**请勿提交真实账单、截图、账号或日志。**
+### Offline editor　离线编辑器
 
-1. [Download the toolkit](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip), unzip it and open `contribute.html` offline.<br>
-   [下载工具包](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip)，解压后离线打开 `contribute.html`。
-2. Choose deposit or credit card. Enter public column names in order, mark unused columns **Ignore**, then check the sample purchase and refund.<br>
-   选择存款或信用卡，按导出顺序填写公开列名。无关列选“忽略”，核对模拟消费与退款的方向。
-3. Download the generated ZIP, review the four files and [submit the format](CONTRIBUTING.md).<br>
-   下载生成的 ZIP，逐一检查四个文件，再[提交格式](CONTRIBUTING.md)。
+The editor supports UTF-8 deposit and credit card CSVs with one header row, one account, one currency and one transaction per row. For other layouts, see the [mapping guide](GUIDE.md).
+
+编辑器适用于存款账户和信用卡 CSV，要求 UTF-8 编码、单行表头、单账户、单币种、每行一笔交易。其他版式请参考[映射教程](GUIDE.md)。
+
+1. [Download the toolkit](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip), unzip it and open `contribute.html` in your browser. The editor works offline.<br>
+   [下载工具包](https://github.com/leslieeeth/incake-connectors/archive/refs/heads/main.zip)，解压后用浏览器打开 `contribute.html`，可离线操作。
+2. Enter the format ID and names. Match the account type, date format and column order to the export. Check the signs of the sample purchase and refund.<br>
+   填写格式编号和中英文名称。按原表选择账户类型、日期格式和列顺序，核对示例消费和退款的正负号。
+3. Click **Download four files (.zip)**. Review the mapping and fictional samples, then follow the [submission guide](CONTRIBUTING.md).<br>
+   点**下载四个文件 (.zip)**，检查列映射和虚构样本，按[贡献指南](CONTRIBUTING.md)提交审核。
 
 <details>
 <summary>Test a fictional credit card statement　用虚构信用卡账单测试</summary>
@@ -421,8 +392,8 @@ python3 -ISB check.py check connectors/harbor-card
 python3 -ISB check.py preview connectors/harbor-card --file connectors/harbor-card/fixtures/sample.csv --currency USD
 ~~~
 
-The example has no currency column. Supply USD to check the purchase, refund and payment. The six [demo formats](connectors/) are development fixtures.<br>
-示例没有币种列，指定美元后即可核对消费、退款和还款。六个[虚构格式](connectors/)仅供开发测试。
+The sample has no currency column. With USD supplied, the preview reports three transactions. The six [demo formats](connectors/) are fictional test cases.<br>
+样本没有币种列。指定 USD 后，试读结果显示 3 笔交易。这里的六个[示例格式](connectors/)用于开发测试。
 
 </details>
 
