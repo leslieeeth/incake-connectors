@@ -1,8 +1,8 @@
 # incake connectors
 
-[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Download incake for Mac](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.2/incake-0.1.0-beta.4.2-r1-macos-arm64.zip)
+[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Download incake for Mac](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
 
-The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports) reads **178 community CSV layouts** offline. Find your bank in the app to import a statement. Use this toolkit to describe a new export and test it with fictional transactions.
+The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports) reads **177 community CSV rules** offline. Find your bank in the app to import a statement. Use this toolkit to describe a new export and test it with fictional transactions.
 
 ### Import a bank statement
 
@@ -14,9 +14,9 @@ The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/REA
 
 ## 中文
 
-[查找银行](#directory)　[贡献格式](#contribute)　[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.2/incake-0.1.0-beta.4.2-r1-macos-arm64.zip)
+[查找银行](#directory)　[贡献格式](#contribute)　[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
 
-[incake 桌面版](https://github.com/leslieeeth/incake#imports)内置 **178 种社区 CSV 格式**，可离线读取。导入账单时直接在应用里搜索银行。想增加一种格式，可以用这里的工具描述导出文件的列和金额规则，再用虚构交易验证。
+[incake 桌面版](https://github.com/leslieeeth/incake#imports)内置 **177 条社区 CSV 规则**，可离线读取。导入账单时直接在应用里搜索银行。想增加一种格式，可以用这里的工具描述导出文件的列和金额规则，再用虚构交易验证。
 
 ### 导入银行账单
 
@@ -30,9 +30,9 @@ The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/REA
 
 ## CSV layouts by region　按地区查找 CSV 格式
 
-Search by bank or region. Each count refers to a distinct export layout. Check your file against the example in the app, as different accounts and export settings can produce different columns.
+Search by bank or region. Counts refer to import rules. Two Canadian TD rules share one entry, so there are 176 choices. Choose deposit or credit card when prompted. For Wise or TransferWise, use the built-in Wise importer. Existing links remain readable. Check your file against the example in the app, as different accounts and export settings can produce different columns.
 
-按银行或地区查找，表中数字为可导入的格式数。同一家银行的不同账户和导出选项可能对应不同列，请在应用里对照示例选择。
+按银行或地区查找，表中数字为可导入的规则数。加拿大 TD 的两条规则合并显示，共 176 个选项。请按实际账户选择存款或信用卡。Wise 和 TransferWise 使用内置的 Wise 渠道，原有关联仍可读取。同一家银行的不同账户和导出选项可能对应不同列，请在应用里对照示例选择。
 
 <details>
 <summary>File size, encoding and currencies　文件大小、编码与币种</summary>
@@ -74,7 +74,7 @@ Each bank CSV can contain one account and up to 4 MiB of data in UTF-8 or Window
 | Switzerland 瑞士 (CH) | 11 | Credit Suisse, neon, Raiffeisen, Swisscard, UBS, ZKB, ZugerKB |
 | United Kingdom 英国 (GB / UK) | 12 | Barclaycard, Barclays, Halifax, John Lewis Partnership Card, Lloyds, Monzo, Revolut, Starling |
 | United States 美国 (US) | 14 | Bank of America, Chase, Citi, Fidelity CMA, NC SECU, Payoneer, Schwab Bank, TB Bank, USAA, Wells Fargo |
-| No region specified 未标地区 | 6 | Crypto.com, Hibiscus, NETELLER, Personal Capital, Revolut, Wise |
+| No region specified 未标地区 | 5 | Crypto.com, Hibiscus, NETELLER, Personal Capital, Revolut |
 
 <details>
 <summary>Export names by region　按地区查看具体导出格式</summary>
@@ -345,7 +345,6 @@ Each bank CSV can contain one account and up to 4 MiB of data in UTF-8 or Window
 - NETELLER
 - Personal Capital
 - Revolut
-- Wise
 
 </details>
 
