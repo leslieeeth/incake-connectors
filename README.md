@@ -1,8 +1,8 @@
 # incake connectors
 
-[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Download incake for Mac](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
+[中文](#中文)　[Find your bank](#directory)　[Add a format](#contribute)　[Request a format](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[Download incake for Mac (ZIP)](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
 
-The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/README.en.md#imports) reads **177 community CSV rules** offline. Find your bank in the app to import a statement. Use this toolkit to describe a new export and test it with fictional transactions.
+[incake for Mac](https://incake.app/en) includes **177 community CSV rules**. You can import statements offline without installing this toolkit. Use it to add a new format and test it with fictional transactions.
 
 ### Import a bank statement
 
@@ -14,9 +14,9 @@ The [incake desktop app](https://github.com/leslieeeth/incake/blob/main/docs/REA
 
 ## 中文
 
-[查找银行](#directory)　[贡献格式](#contribute)　[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
+[查找银行](#directory)　[贡献格式](#contribute)　[申请新格式](https://github.com/leslieeeth/incake-connectors/issues/new?template=format.yml)　[下载 Mac 版（ZIP）](https://github.com/leslieeeth/incake/releases/download/v0.1.0-beta.4.3/incake-0.1.0-beta.4.3-macos-arm64.zip)
 
-[incake 桌面版](https://github.com/leslieeeth/incake#imports)内置 **177 条社区 CSV 规则**，可离线读取。导入账单时直接在应用里搜索银行。想增加一种格式，可以用这里的工具描述导出文件的列和金额规则，再用虚构交易验证。
+[incake 桌面版](https://incake.app/)内置 **177 条社区 CSV 规则**，直接在应用里就能离线导入账单。只有新增格式时才需要这套工具，请用虚构交易测试。
 
 ### 导入银行账单
 
